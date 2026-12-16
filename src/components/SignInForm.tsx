@@ -23,7 +23,8 @@ export default function SignInForm() {
     const { error } = await supabase().auth.signInWithPassword({ email: email.trim(), password: String(f.get("password")) });
     setBusy(false);
     if (error) return setError(friendlyError(error.message));
-    router.push("/profile");
+    const next = new URLSearchParams(window.location.search).get("next");
+    router.push(next && /^\/[a-z-]*$/.test(next) ? next : "/profile");
   }
 
   async function forgot() {

@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/lib/supabase/useAuth";
 
 export const mainNav = [
@@ -26,6 +27,12 @@ export default function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const { user, loading } = useAuth();
+  const [adminFor, setAdminFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (!user) return;
+    supabase().from("profiles").select("role").eq("id", user.id).maybeSingle().then(({ data }) => setAdminFor(data?.role === "admin" ? user.id : null));
+  }, [user]);
+  const isAdmin = !!user && adminFor === user.id;
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
@@ -77,12 +84,19 @@ export default function Header() {
 
         <div className={`ml-auto hidden items-center gap-2 transition-opacity sm:flex ${loading ? "opacity-0" : "opacity-100"}`}>
           {user ? (
+            <>
+            {isAdmin && (
+              <Link href="/admin" className="font-display rounded border border-white/25 px-3 py-2 text-sm font-bold uppercase tracking-wide hover:border-white">
+                Admin
+              </Link>
+            )}
             <Link
               href="/profile"
               className="font-display rounded bg-pink-500 px-4 py-2 text-sm font-bold uppercase tracking-wide text-white hover:bg-pink-600"
             >
               My profile
             </Link>
+            </>
           ) : (
             <>
               <Link
@@ -134,9 +148,16 @@ export default function Header() {
             ))}
             <li className="flex gap-3 py-4 sm:hidden">
               {user ? (
-                <Link href="/profile" onClick={() => setOpen(false)} className="font-display flex-1 rounded bg-pink-500 py-2.5 text-center font-bold uppercase">
-                  My profile
-                </Link>
+                <>
+                  {isAdmin && (
+                    <Link href="/admin" onClick={() => setOpen(false)} className="font-display flex-1 rounded border border-white/25 py-2.5 text-center font-semibold uppercase">
+                      Admin
+                    </Link>
+                  )}
+                  <Link href="/profile" onClick={() => setOpen(false)} className="font-display flex-1 rounded bg-pink-500 py-2.5 text-center font-bold uppercase">
+                    My profile
+                  </Link>
+                </>
               ) : (
                 <>
                   <Link href="/sign-in" onClick={() => setOpen(false)} className="font-display flex-1 rounded border border-white/20 py-2.5 text-center font-semibold uppercase">

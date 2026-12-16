@@ -306,3 +306,16 @@ export const site = {
   short: "SAS Gaming",
   slogan: "Play Slick and Rise Supreme",
 };
+
+/** Player graphics from the SAS assets folder, matched to leaderboard names (case-insensitive). */
+export const playerImages: Record<string, string> = {
+  adzinho: "/images/players/adzhino-pic.webp",
+  jake: "/images/players/jake-pic.webp",
+  stipan: "/images/players/stipan-pic.webp",
+  "dan pike": "/images/players/dan-pike-wirtz.webp",
+  danpike: "/images/players/dan-pike-wirtz.webp",
+  linaldo: "/images/players/lin-pic.webp",
+  tai: "/images/players/tai.webp",
+};
+
+export const playerImage = (name: string) => playerImages[name.trim().toLowerCase()];

@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import Carousel from "@/components/Carousel";
-import LeagueTable from "@/components/LeagueTable";
-import MatchCard from "@/components/MatchCard";
+import { Suspense } from "react";
+import { Loading } from "@/components/live";
 import NewsCard from "@/components/NewsCard";
+import { CompactTables, FeaturedPlayers, HomeMatches, SeasonName } from "@/components/sections";
 import { SampleBadge, SectionHeading } from "@/components/ui";
-import { currentSeason, divisions, fixtures, news, players, results, site, slides, teamById } from "@/lib/data";
+import { news, site, slides } from "@/lib/data";
 
 const shortcuts = [
   { href: "/league-table", label: "League standings", image: "/images/trophies/sas-reg-title-s5.webp" },
@@ -22,7 +23,6 @@ const competitions = [
 ];
 
 export default function Home() {
-  const featured = players.filter((p) => p.image).slice(0, 4);
   return (
     <>
       {/* Hero: slogan beside the carousel, side panel shortcuts */}
@@ -31,7 +31,7 @@ export default function Home() {
           <div className="flex flex-col justify-center">
             <Image src="/images/brand/sas-logo.png" alt={site.name} width={220} height={140} className="hidden lg:block" preload />
             <p className="font-display mt-0 text-sm font-bold uppercase tracking-[0.2em] text-pink-400 lg:mt-6">
-              {currentSeason.game} · {currentSeason.name}
+              <Suspense fallback="EA SPORTS FC 27"><SeasonName /></Suspense>
             </p>
             <h1 className="font-display mt-2 text-4xl font-extrabold uppercase leading-[0.95] sm:text-5xl">{site.slogan}</h1>
             <p className="mt-3 text-white/70">
@@ -66,39 +66,26 @@ export default function Home() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 pt-6 lg:grid-cols-3">
         {/* Table preview */}
         <section className="lg:col-span-1">
-          <SectionHeading title="Premier Division" href="/league-table" linkLabel="Table" />
-          <div className="mb-3"><SampleBadge /></div>
-          <LeagueTable rows={divisions[0].table.slice(0, 6)} compact caption="Premier Division top six" />
+          <Suspense fallback={<Loading label="Loading table…" />}>
+            <CompactTables limit={6} />
+          </Suspense>
         </section>
 
         {/* Fixtures and results */}
         <section className="lg:col-span-2">
           <SectionHeading title="Fixtures & results" href="/fixtures" />
-          <div className="mb-3"><SampleBadge /></div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {fixtures.slice(0, 2).map((m) => <MatchCard key={m.id} m={m} />)}
-            {results.slice(0, 2).map((m) => <MatchCard key={m.id} m={m} />)}
-          </div>
+          <Suspense fallback={<Loading label="Loading matches…" />}>
+            <HomeMatches />
+          </Suspense>
         </section>
       </div>
 
       {/* Featured players */}
       <section className="mx-auto max-w-7xl px-4 pt-12">
         <SectionHeading title="Featured players" href="/leaderboards" linkLabel="Leaderboards" />
-        <div className="mb-3"><SampleBadge label="Sample stats" /></div>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {featured.map((p) => (
-            <Link key={p.gamertag} href="/leaderboards" className="group relative block aspect-[3/4] overflow-hidden rounded-lg border border-white/10 bg-navy-900">
-              <Image src={p.image!} alt={p.gamertag} fill sizes="(min-width: 768px) 300px, 50vw" className="object-cover object-top transition duration-500 group-hover:scale-105" />
-              <div className="absolute inset-0 bg-gradient-to-t from-navy-950 via-transparent to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-3">
-                <p className="text-xs uppercase tracking-wider text-pink-400">{teamById(p.team)?.name}</p>
-                <p className="font-display text-2xl font-extrabold uppercase leading-none">{p.gamertag}</p>
-                <p className="mt-1 text-xs text-white/70">{p.goals} goals · {p.assists} assists</p>
-              </div>
-            </Link>
-          ))}
-        </div>
+        <Suspense fallback={<Loading label="Loading players…" />}>
+          <FeaturedPlayers />
+        </Suspense>
       </section>
 
       {/* Competitions */}

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { teamById } from "@/lib/data";
 
-export function PageHeader({ kicker, title, intro, children }: { kicker?: string; title: string; intro?: string; children?: React.ReactNode }) {
+export function PageHeader({ kicker, title, intro, children }: { kicker?: React.ReactNode; title: string; intro?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <section className="relative overflow-hidden border-b border-white/10 bg-gradient-to-br from-navy-800 via-navy-900 to-navy-950">
       <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-pink-500/20 blur-3xl" />
