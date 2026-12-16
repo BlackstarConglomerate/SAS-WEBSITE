@@ -11,7 +11,7 @@ The website for the SAS Gaming EA SPORTS FC 27 Clubs league: league tables, fixt
 | 3 | Accounts and profiles (Supabase Auth): sign-up with gaming IDs and required team | Done |
 | 4 | Admin dashboard and live data | Next |
 | 5 | Paid competitions (Stripe) | Planned |
-| 6 | Launch checks, contact form, custom domain | Planned |
+| 6 | Launch checks, contact form, custom domain, Supabase email sender (SMTP) | Planned |
 
 ## What is real and what is sample data
 
