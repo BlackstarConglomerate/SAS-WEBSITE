@@ -27,7 +27,7 @@ export function Empty({ children }: { children: React.ReactNode }) {
 }
 
 export function Loading({ label = "Loading…" }: { label?: string }) {
-  return <p className="animate-pulse rounded-lg border border-white/10 bg-navy-900 px-5 py-8 text-center text-white/40">{label}</p>;
+  return <p className="animate-pulse rounded-lg border border-white/10 bg-navy-900 px-5 py-8 text-center text-white/60">{label}</p>;
 }
 
 export function StandingsTable({ division, compact = false, limit }: { division: LiveDivision; compact?: boolean; limit?: number }) {
@@ -99,7 +99,7 @@ export function LiveMatchCard({ m }: { m: LiveMatch }) {
   const label = m.status === "postponed" ? "Postponed" : m.status === "cancelled" ? "Cancelled" : played ? "Full time" : null;
   return (
     <article className="rounded-lg border border-white/10 bg-navy-900 p-4" aria-label={`${m.home.name} versus ${m.away.name}`}>
-      <div className="flex items-center justify-between gap-3 text-xs uppercase tracking-wider text-white/50">
+      <div className="flex items-center justify-between gap-3 text-xs uppercase tracking-wider text-white/65">
         <span className="truncate">{m.competition}</span>
         <span className="shrink-0">{ukDate(m.kickoff_at, { weekday: "short", day: "numeric", month: "short" })}</span>
       </div>
@@ -112,7 +112,7 @@ export function LiveMatchCard({ m }: { m: LiveMatch }) {
           {played ? (
             <>
               {m.home_score}
-              <span className="mx-1 text-white/40">-</span>
+              <span className="mx-1 text-white/60">-</span>
               {m.away_score}
             </>
           ) : (
@@ -124,7 +124,7 @@ export function LiveMatchCard({ m }: { m: LiveMatch }) {
           <span className="truncate font-semibold">{m.away.name}</span>
         </div>
       </div>
-      {label && <p className={`mt-2 text-center text-[11px] uppercase tracking-wider ${played ? "text-white/40" : "text-gold-400"}`}>{label}</p>}
+      {label && <p className={`mt-2 text-center text-[11px] uppercase tracking-wider ${played ? "text-white/60" : "text-gold-400"}`}>{label}</p>}
     </article>
   );
 }

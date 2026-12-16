@@ -51,7 +51,7 @@ export default function EnterTeam() {
     }
   };
 
-  if (loading) return <p className="animate-pulse text-white/50">Loading…</p>;
+  if (loading) return <p className="animate-pulse text-white/65">Loading…</p>;
   if (!user)
     return (
       <div className="space-y-3">
@@ -59,7 +59,7 @@ export default function EnterTeam() {
         <Link href="/sign-in?next=/enter" className={`${buttonClass} inline-block`}>Sign in</Link>
       </div>
     );
-  if (!state) return <p className="animate-pulse text-white/50">Checking your team…</p>;
+  if (!state) return <p className="animate-pulse text-white/65">Checking your team…</p>;
 
   const { season, team, entry } = state;
   return (
@@ -85,7 +85,7 @@ export default function EnterTeam() {
             Enter <strong>{team.name}</strong> in {season.competition_name} {season.name}: {pounds(season.entry_fee_pence)} entry fee plus {pounds(season.deposit_pence)} deposit.
           </p>
           <button onClick={pay} disabled={busy} className={buttonClass}>{busy ? "Opening secure checkout…" : `Pay ${pounds(season.entry_fee_pence + season.deposit_pence)} with Stripe`}</button>
-          <p className="text-xs text-white/50">Card details are entered on Stripe&apos;s own page and never reach this site.</p>
+          <p className="text-xs text-white/65">Card details are entered on Stripe&apos;s own page and never reach this site.</p>
         </div>
       )}
     </div>

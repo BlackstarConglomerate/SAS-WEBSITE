@@ -29,7 +29,7 @@ export function SeasonFormat({ cta = true }: { cta?: boolean }) {
           <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-white/75">
             {s.rules.map((r) => <li key={r}>{r}</li>)}
           </ul>
-          {cta && <Link href="/enter" className="font-display mt-4 inline-block rounded bg-pink-500 px-5 py-2.5 font-bold uppercase tracking-wide hover:bg-pink-600">Enter your team</Link>}
+          {cta && <Link href="/enter" className="font-display mt-4 inline-block rounded bg-pink-600 px-5 py-2.5 font-bold uppercase tracking-wide hover:bg-pink-700">Enter your team</Link>}
         </div>
         <div className="rounded-lg border border-white/10 bg-navy-900 p-5">
           <h3 className="font-display text-lg font-bold uppercase">Prizes</h3>
@@ -39,7 +39,7 @@ export function SeasonFormat({ cta = true }: { cta?: boolean }) {
             )))}
             {s.awards.map((a) => <li key={a} className="flex justify-between py-1.5"><span className="text-white/70">Season awards</span><span className="font-semibold">{a}</span></li>)}
           </ul>
-          <p className="mt-3 text-xs text-white/50">{s.order}</p>
+          <p className="mt-3 text-xs text-white/65">{s.order}</p>
         </div>
       </div>
     </section>

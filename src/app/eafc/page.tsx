@@ -21,7 +21,7 @@ export default function EafcHub() {
             ["#rankings", "Rankings"],
             ["#news", "News"],
           ].map(([href, label]) => (
-            <a key={href} href={href} className="font-display rounded bg-navy-700 px-4 py-2 text-sm font-semibold uppercase tracking-wide hover:bg-pink-500">{label}</a>
+            <a key={href} href={href} className="font-display rounded bg-navy-700 px-4 py-2 text-sm font-semibold uppercase tracking-wide hover:bg-pink-600">{label}</a>
           ))}
         </nav>
       </PageHeader>
@@ -56,7 +56,7 @@ export default function EafcHub() {
           </div>
         </section>
 
-        <p className="text-sm text-white/50">
+        <p className="text-sm text-white/65">
           More game categories are coming. <Link href="/about#contact" className="text-pink-400 hover:underline">Tell us what you want to play next.</Link>
         </p>
       </div>

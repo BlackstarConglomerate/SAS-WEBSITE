@@ -46,7 +46,7 @@ export default function SignInForm() {
       {info && <Notice tone="success">{info}</Notice>}
       <button type="submit" disabled={busy} className={`${buttonClass} w-full text-lg`}>{busy ? "Signing in…" : "Sign in"}</button>
       <p className="text-center text-sm text-white/60">
-        New to SAS? <Link href="/sign-up" className="text-pink-400 hover:underline">Create an account</Link>
+        New to SAS? <Link href="/sign-up" className="text-pink-400 underline">Create an account</Link>
       </p>
     </form>
   );

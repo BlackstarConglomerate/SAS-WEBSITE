@@ -6,9 +6,9 @@ import { supabase } from "@/lib/supabase/client";
 export const sb = () => supabase();
 
 export const input =
-  "w-full rounded border border-white/15 bg-navy-950 px-2.5 py-2 text-sm text-white placeholder:text-white/35 focus:border-pink-500 focus:outline-none disabled:opacity-60";
+  "w-full rounded border border-white/15 bg-navy-950 px-2.5 py-2 text-sm text-white placeholder:text-white/55 focus:border-pink-500 focus:outline-none disabled:opacity-60";
 export const btn =
-  "font-display inline-flex items-center justify-center rounded bg-pink-500 px-3.5 py-2 text-sm font-bold uppercase tracking-wide hover:bg-pink-600 disabled:cursor-not-allowed disabled:opacity-50";
+  "font-display inline-flex items-center justify-center rounded bg-pink-600 px-3.5 py-2 text-sm font-bold uppercase tracking-wide hover:bg-pink-700 disabled:cursor-not-allowed disabled:opacity-50";
 export const btnGhost =
   "font-display inline-flex items-center justify-center rounded border border-white/20 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-white/80 hover:border-white hover:text-white disabled:opacity-50";
 export const btnDanger =

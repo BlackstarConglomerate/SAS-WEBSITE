@@ -60,7 +60,7 @@ export default function AboutPage() {
               <li key={champ} className="rounded-lg border border-white/10 bg-navy-900 p-4">
                 <p className="font-display text-sm font-bold uppercase tracking-wider text-gold-400">Season {i + 1}</p>
                 <p className="font-display text-xl font-bold uppercase">{champ}</p>
-                <p className="text-xs text-white/50">Playoff champion</p>
+                <p className="text-xs text-white/65">Playoff champion</p>
               </li>
             ))}
           </ol>

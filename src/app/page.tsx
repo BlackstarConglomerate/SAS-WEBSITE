@@ -32,7 +32,7 @@ export default function Home() {
               The home of competitive EAFC 27 Clubs for Xbox, PlayStation 5 and PC players.
             </p>
             <div className="mt-5 flex gap-3">
-              <Link href="/sign-up" className="font-display rounded bg-pink-500 px-5 py-2.5 font-bold uppercase tracking-wide hover:bg-pink-600">
+              <Link href="/sign-up" className="font-display rounded bg-pink-600 px-5 py-2.5 font-bold uppercase tracking-wide hover:bg-pink-700">
                 Join the league
               </Link>
               <Link href="/eafc" className="font-display rounded border border-white/25 px-5 py-2.5 font-semibold uppercase tracking-wide hover:border-white">

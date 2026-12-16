@@ -97,13 +97,13 @@ export default function ProfileView() {
             <>
               <TeamCrest team={team} size={44} />
               <div>
-                <p className="text-xs uppercase tracking-wider text-white/50">Current team</p>
+                <p className="text-xs uppercase tracking-wider text-white/65">Current team</p>
                 <p className="font-display text-2xl font-bold uppercase">{team.name}</p>
               </div>
             </>
           ) : (
             <div>
-              <p className="text-xs uppercase tracking-wider text-white/50">Current team</p>
+              <p className="text-xs uppercase tracking-wider text-white/65">Current team</p>
               <p className="font-semibold">{pending ? "Waiting for admin approval" : "No team yet"}</p>
             </div>
           )}

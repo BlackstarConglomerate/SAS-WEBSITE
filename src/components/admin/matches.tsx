@@ -173,9 +173,9 @@ export function FixturesPanel({ seasons, teams }: { seasons: Season[]; teams: Te
               <span className="w-36 shrink-0 text-white/60">{ukDateTime(m.kickoff_at)}</span>
               <span className="min-w-0 flex-1">
                 <strong>{name(m.home_team_id)}</strong>{" "}
-                {m.status === "played" ? <span className="font-display rounded bg-navy-800 px-2 font-bold">{m.home_score} - {m.away_score}</span> : <span className="text-white/40">v</span>}{" "}
+                {m.status === "played" ? <span className="font-display rounded bg-navy-800 px-2 font-bold">{m.home_score} - {m.away_score}</span> : <span className="text-white/60">v</span>}{" "}
                 <strong>{name(m.away_team_id)}</strong>
-                <span className="text-white/45"> · {divName(m.division_id) ?? m.competition}</span>
+                <span className="text-white/60"> · {divName(m.division_id) ?? m.competition}</span>
               </span>
               <span className={`rounded px-2 py-0.5 text-xs font-semibold uppercase ${m.status === "played" ? "bg-emerald-400/15 text-emerald-300" : m.status === "scheduled" ? "bg-white/10 text-white/70" : "bg-gold-400/15 text-gold-400"}`}>{m.status}</span>
               {!m.published && <span className="rounded bg-rose-400/15 px-2 py-0.5 text-xs font-semibold uppercase text-rose-300">Hidden</span>}
@@ -185,7 +185,7 @@ export function FixturesPanel({ seasons, teams }: { seasons: Season[]; teams: Te
           ),
         )}
       </ul>
-      {rows && shown.length === 0 && <p className="text-sm text-white/50">No fixtures match.</p>}
+      {rows && shown.length === 0 && <p className="text-sm text-white/65">No fixtures match.</p>}
     </Panel>
   );
 }
@@ -293,7 +293,7 @@ export function StatsPanel({ seasons, teams }: { seasons: Season[]; teams: Team[
       <div className="overflow-x-auto">
         <table className="w-full min-w-[820px] text-sm">
           <thead>
-            <tr className="border-b border-white/10 text-left text-xs uppercase tracking-wider text-white/50">
+            <tr className="border-b border-white/10 text-left text-xs uppercase tracking-wider text-white/65">
               <th className={cell}>Player</th><th className={cell}>Team</th><th className={cell}>Pos</th><th className={cell}>Apps</th><th className={cell}>Goals</th><th className={cell}>Assists</th><th className={cell}>CS</th><th className={cell}>Rating</th><th className={cell}>Shown</th><th className={cell} />
             </tr>
           </thead>
@@ -342,7 +342,7 @@ export function StatsPanel({ seasons, teams }: { seasons: Season[]; teams: Team[
             )}
           </tbody>
         </table>
-        {rows && shown.length === 0 && <p className="py-4 text-sm text-white/50">No player stats yet.</p>}
+        {rows && shown.length === 0 && <p className="py-4 text-sm text-white/65">No player stats yet.</p>}
       </div>
     </Panel>
   );
@@ -406,7 +406,7 @@ export function AuditPanel() {
           return (
             <li key={a.id} className="py-2.5">
               <p>
-                <span className="text-white/50">{ukDateTime(a.created_at)}</span>{" · "}
+                <span className="text-white/65">{ukDateTime(a.created_at)}</span>{" · "}
                 <strong>{a.actor?.display_name ?? "System"}</strong>{" "}
                 <span className={a.action === "delete" ? "text-rose-300" : a.action === "insert" ? "text-emerald-300" : "text-gold-400"}>{a.action === "insert" ? "added" : a.action === "delete" ? "deleted" : "changed"}</span>{" "}
                 {(tableLabels[a.table_name] ?? a.table_name).toLowerCase()} {label && <strong>{label}</strong>}
@@ -417,7 +417,7 @@ export function AuditPanel() {
           );
         })}
       </ul>
-      {rows && shown.length === 0 && <p className="text-sm text-white/50">Nothing recorded yet.</p>}
+      {rows && shown.length === 0 && <p className="text-sm text-white/65">Nothing recorded yet.</p>}
     </Panel>
   );
 }

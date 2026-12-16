@@ -40,19 +40,19 @@ export default function Header() {
       {/* Game / category strip */}
       <div className="hidden border-b border-white/5 bg-navy-950/60 md:block">
         <div className="mx-auto flex max-w-7xl items-center gap-5 px-4 py-1.5 text-xs uppercase tracking-wider text-white/60">
-          <span className="text-white/40">Games</span>
+          <span className="text-white/60">Games</span>
           {gameNav.map((g) =>
             g.live ? (
               <Link key={g.label} href={g.href} className="font-semibold text-white/80 hover:text-pink-400">
                 {g.label}
               </Link>
             ) : (
-              <span key={g.label} className="text-white/35">
+              <span key={g.label} className="text-white/55">
                 {g.label}
               </span>
             ),
           )}
-          <span className="ml-auto text-white/40">Xbox · PS5 · PC</span>
+          <span className="ml-auto text-white/60">Xbox · PS5 · PC</span>
         </div>
       </div>
 
@@ -92,7 +92,7 @@ export default function Header() {
             )}
             <Link
               href="/profile"
-              className="font-display rounded bg-pink-500 px-4 py-2 text-sm font-bold uppercase tracking-wide text-white hover:bg-pink-600"
+              className="font-display rounded bg-pink-600 px-4 py-2 text-sm font-bold uppercase tracking-wide text-white hover:bg-pink-700"
             >
               My profile
             </Link>
@@ -107,7 +107,7 @@ export default function Header() {
               </Link>
               <Link
                 href="/sign-up"
-                className="font-display rounded bg-pink-500 px-4 py-2 text-sm font-bold uppercase tracking-wide text-white hover:bg-pink-600"
+                className="font-display rounded bg-pink-600 px-4 py-2 text-sm font-bold uppercase tracking-wide text-white hover:bg-pink-700"
               >
                 Sign up
               </Link>
@@ -154,7 +154,7 @@ export default function Header() {
                       Admin
                     </Link>
                   )}
-                  <Link href="/profile" onClick={() => setOpen(false)} className="font-display flex-1 rounded bg-pink-500 py-2.5 text-center font-bold uppercase">
+                  <Link href="/profile" onClick={() => setOpen(false)} className="font-display flex-1 rounded bg-pink-600 py-2.5 text-center font-bold uppercase">
                     My profile
                   </Link>
                 </>
@@ -163,7 +163,7 @@ export default function Header() {
                   <Link href="/sign-in" onClick={() => setOpen(false)} className="font-display flex-1 rounded border border-white/20 py-2.5 text-center font-semibold uppercase">
                     Sign in
                   </Link>
-                  <Link href="/sign-up" onClick={() => setOpen(false)} className="font-display flex-1 rounded bg-pink-500 py-2.5 text-center font-bold uppercase">
+                  <Link href="/sign-up" onClick={() => setOpen(false)} className="font-display flex-1 rounded bg-pink-600 py-2.5 text-center font-bold uppercase">
                     Sign up
                   </Link>
                 </>

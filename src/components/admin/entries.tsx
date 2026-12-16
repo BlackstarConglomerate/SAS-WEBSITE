@@ -159,7 +159,7 @@ export function EntriesPanel({ seasons, teams, reloadSeasons }: { seasons: Seaso
           </li>
         ))}
       </ul>
-      {rows && shown.length === 0 && <p className="text-sm text-white/50">No entries here yet.</p>}
+      {rows && shown.length === 0 && <p className="text-sm text-white/65">No entries here yet.</p>}
     </Panel>
   );
 }

@@ -80,7 +80,7 @@ export function TeamsPanel({ teams, reload }: { teams: Team[]; reload: () => voi
           ) : (
             <li key={t.id} className={`flex items-center gap-3 rounded border border-white/10 p-2.5 ${t.status === "archived" ? "opacity-60" : ""}`}>
               <TeamCrest team={t} size={30} />
-              <span className="min-w-0 flex-1 truncate font-semibold">{t.name}{t.status === "archived" && <span className="ml-2 text-xs uppercase text-white/50">archived</span>}</span>
+              <span className="min-w-0 flex-1 truncate font-semibold">{t.name}{t.status === "archived" && <span className="ml-2 text-xs uppercase text-white/65">archived</span>}</span>
               <button className={btnGhost} onClick={() => setEditing(t)}>Edit</button>
               {t.status === "active" ? (
                 <button className={btnDanger} disabled={act.busy} onClick={() => setStatus(t, "archived")}>Archive</button>
@@ -91,7 +91,7 @@ export function TeamsPanel({ teams, reload }: { teams: Team[]; reload: () => voi
           ),
         )}
       </ul>
-      {shown.length === 0 && <p className="text-sm text-white/50">No teams match.</p>}
+      {shown.length === 0 && <p className="text-sm text-white/65">No teams match.</p>}
     </Panel>
   );
 }
@@ -156,7 +156,7 @@ export function SeasonsPanel({ seasons, reload, teams }: { seasons: Season[]; re
           <div className="flex flex-wrap items-center gap-4 text-sm">
             <p><strong>{season.name}</strong> · {season.game}</p>
             <p className="text-white/70">Win {season.points_win} · Draw {season.points_draw} · Loss {season.points_loss}</p>
-            <p className="text-white/50">Tie-breaks: goal difference, then goals scored</p>
+            <p className="text-white/65">Tie-breaks: goal difference, then goals scored</p>
             <button className={btnGhost} onClick={() => setRules(season)}>Edit</button>
             {!season.is_current && <button className={btnGhost} disabled={act.busy} onClick={() => makeCurrent(season)}>Make current</button>}
           </div>
@@ -204,7 +204,7 @@ function DivisionsPanel({ season, teams }: { season: Season; teams: Team[] }) {
         <L label="Playoff places"><input type="number" min={0} max={20} value={newDiv.playoff_places} onChange={(e) => setNewDiv({ ...newDiv, playoff_places: Number(e.target.value) })} className={`${input} w-24`} /></L>
         <button className={btn} disabled={act.busy}>Add division</button>
       </form>
-      {divisions?.length === 0 && <p className="text-sm text-white/50">No divisions yet. Add one to start the league table.</p>}
+      {divisions?.length === 0 && <p className="text-sm text-white/65">No divisions yet. Add one to start the league table.</p>}
       <div className="grid gap-4 xl:grid-cols-2">
         {divisions?.map((d) => (
           <DivisionCard
@@ -252,20 +252,20 @@ function DivisionCard({ division: d, teams, inDivision, adjustments, teamName, a
         </form>
       ) : (
         <div className="mb-3 flex items-center gap-2">
-          <h3 className="font-display flex-1 text-lg font-bold uppercase">{d.name} <span className="text-sm font-normal normal-case text-white/50">· top {d.playoff_places} to playoffs</span></h3>
+          <h3 className="font-display flex-1 text-lg font-bold uppercase">{d.name} <span className="text-sm font-normal normal-case text-white/65">· top {d.playoff_places} to playoffs</span></h3>
           <button className={btnGhost} onClick={() => setEdit(d)}>Edit</button>
           <button className={btnDanger} disabled={act.busy} onClick={remove}>Delete</button>
         </div>
       )}
 
-      <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-white/50">Teams ({inDivision.length})</p>
+      <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-white/65">Teams ({inDivision.length})</p>
       <ul className="mb-2 flex flex-wrap gap-1.5">
         {inDivision.map((id) => (
           <li key={id} className="flex items-center gap-1 rounded bg-navy-800 py-1 pl-2.5 pr-1 text-sm">
             {teamName(id)}
             <button
               aria-label={`Remove ${teamName(id)} from ${d.name}`}
-              className="rounded px-1.5 text-white/50 hover:bg-rose-400/20 hover:text-rose-200"
+              className="rounded px-1.5 text-white/65 hover:bg-rose-400/20 hover:text-rose-200"
               onClick={() => confirmAction(`Remove ${teamName(id)} from ${d.name}? Their results stay but they leave this table.`).then((ok) => ok && act.run(() => sb().from("division_teams").delete().eq("division_id", d.id).eq("team_id", id), `Removed ${teamName(id)}.`))}
             >
               ×
@@ -284,16 +284,16 @@ function DivisionCard({ division: d, teams, inDivision, adjustments, teamName, a
         <button className={btnGhost} disabled={act.busy || !addTeam}>Add</button>
       </form>
 
-      <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-white/50">Points adjustments</p>
+      <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-white/65">Points adjustments</p>
       <ul className="mb-2 space-y-1 text-sm">
         {adjustments.map((a) => (
           <li key={a.id} className="flex items-center gap-2">
             <span className={`w-10 font-bold ${a.points < 0 ? "text-rose-300" : "text-emerald-300"}`}>{a.points > 0 ? `+${a.points}` : a.points}</span>
-            <span className="flex-1">{teamName(a.team_id)} <span className="text-white/50">· {a.reason}</span></span>
+            <span className="flex-1">{teamName(a.team_id)} <span className="text-white/65">· {a.reason}</span></span>
             <button className={btnDanger} disabled={act.busy} onClick={() => confirmAction("Delete this points adjustment?").then((ok) => ok && act.run(() => sb().from("points_adjustments").delete().eq("id", a.id), "Adjustment deleted."))}>Delete</button>
           </li>
         ))}
-        {adjustments.length === 0 && <li className="text-white/40">None</li>}
+        {adjustments.length === 0 && <li className="text-white/60">None</li>}
       </ul>
       <form
         onSubmit={async (e) => {

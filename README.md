@@ -1,6 +1,6 @@
 # Slick and Supreme Gaming website
 
-The website for the SAS Gaming EA SPORTS FC 27 Clubs league: league tables, fixtures and results, leaderboards, past winners, news, player accounts and (coming) paid competition entry and an admin dashboard.
+The website for the SAS Gaming EA SPORTS FC 27 Clubs league: league tables, fixtures and results, leaderboards, past winners, news, player accounts, paid competition entry and an admin dashboard.
 
 ## Status
 
@@ -10,15 +10,15 @@ The website for the SAS Gaming EA SPORTS FC 27 Clubs league: league tables, fixt
 | 2 | All 10 public pages with clearly labelled sample data | Done |
 | 3 | Accounts and profiles (Supabase Auth): sign-up with gaming IDs and required team | Done |
 | 4 | Admin dashboard (`/admin`) and live data | Done |
-| 5 | Paid competitions (Stripe) | Planned |
-| 6 | Launch checks, contact form, custom domain, Supabase email sender (SMTP) | Planned |
+| 5 | Paid competitions (Stripe Checkout, deposits and refunds) | Done (test mode) |
+| 6 | Security review, contact form and inbox, accessibility checks: done. Custom domain, email sender (SMTP), Stripe live keys: at launch | In progress |
 
 ## What is real and what is sample data
 
 - **Real:** past winners and player awards (from the SAS Wall of Winners and Wall of Honours graphics), team names and logos, player and trophy graphics.
 - **Live from the database:** league tables, fixtures, results and leaderboards, entered by admins at `/admin`.
 - **Sample, for layout only:** news articles. These are marked with a gold "Sample" badge on the site and `sample: true` in `src/lib/data.ts`.
-- **Preview only:** the contact form does not send anything yet.
+- **Contact form:** messages land in the admin Contact inbox (rate limited).
 
 ## Pages
 
@@ -52,3 +52,13 @@ Accounts use the website's own Supabase project (`idzesrzrpddwmhmaenjq`), separa
 - `public_players()` returns gaming names and current team only, for leaderboards.
 
 Optional environment variables (defaults point at the project above): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+
+## Launch checklist
+
+1. **Domain:** buy it, then add it in Vercel (sas-gaming, then Settings, then Domains) and set `NEXT_PUBLIC_SITE_URL` to it. In Supabase, go to Authentication, then URL Configuration, and add the domain to the Site URL and Redirect URLs.
+2. **Email sender (SMTP):** Supabase's built-in email is rate limited. Add an SMTP provider (for example Resend) under Authentication, then Emails, then SMTP settings.
+3. **Stripe live mode:** finish Stripe's payout tasks, then create a live webhook to `https://<domain>/api/stripe/webhook` with the same 4 `checkout.session.*` events. Swap `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in Vercel for the live values and redeploy.
+4. **Supabase:** turn on leaked password protection (Authentication, then Policies), which needs the Pro plan.
+5. **Legal:** add terms, privacy policy and competition rules pages before taking real money.
+
+See `docs/APP_HANDOVER.md` for connecting the mobile app.

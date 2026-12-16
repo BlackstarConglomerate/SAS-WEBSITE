@@ -40,7 +40,7 @@ export default function Footer() {
         />
       </div>
       <div className="border-t border-white/5">
-        <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-white/40">
+        <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-white/60">
           © 2026 {site.name}. Not affiliated with or endorsed by Electronic Arts. EA SPORTS FC is a trademark of Electronic Arts Inc.
         </p>
       </div>

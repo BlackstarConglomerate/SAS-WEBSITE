@@ -65,7 +65,7 @@ export default function SignUpForm() {
         <p className="text-white/75">
           We sent a confirmation link to <strong className="text-white">{sentTo}</strong>. Open it on this device to finish creating your account.
         </p>
-        <p className="text-sm text-white/50">Nothing there? Check your spam folder, or wait a minute and refresh your inbox.</p>
+        <p className="text-sm text-white/65">Nothing there? Check your spam folder, or wait a minute and refresh your inbox.</p>
       </div>
     );
   }
@@ -80,7 +80,7 @@ export default function SignUpForm() {
         </div>
         <Field label="Email address" required>{(id) => <input id={id} type="email" name="email" autoComplete="email" required className={inputClass} />}</Field>
         <Field label="Password" hint="At least 10 characters." required>{(id) => <input id={id} type="password" name="password" autoComplete="new-password" minLength={10} required className={inputClass} />}</Field>
-        <p className="text-xs text-white/50">Your name and email are private. Other players only see your gaming ID and team.</p>
+        <p className="text-xs text-white/65">Your name and email are private. Other players only see your gaming ID and team.</p>
       </fieldset>
 
       <fieldset className="space-y-4">
@@ -100,7 +100,7 @@ export default function SignUpForm() {
       </fieldset>
 
       <fieldset className="space-y-4">
-        <legend className="font-display mb-1 text-xl font-bold uppercase">Social accounts <span className="text-sm font-normal normal-case text-white/50">(optional)</span></legend>
+        <legend className="font-display mb-1 text-xl font-bold uppercase">Social accounts <span className="text-sm font-normal normal-case text-white/65">(optional)</span></legend>
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Instagram" hint={handleRules.instagram.hint}>{(id) => <input id={id} name="instagram" placeholder="@" pattern={`@?${handleRules.instagram.pattern}`} className={inputClass} />}</Field>
           <Field label="X / Twitter" hint={handleRules.x_handle.hint}>{(id) => <input id={id} name="x" placeholder="@" pattern={`@?${handleRules.x_handle.pattern}`} className={inputClass} />}</Field>
@@ -119,7 +119,7 @@ export default function SignUpForm() {
         {busy ? "Creating account…" : "Create account"}
       </button>
       <p className="text-center text-sm text-white/60">
-        Already registered? <Link href="/sign-in" className="text-pink-400 hover:underline">Sign in</Link>
+        Already registered? <Link href="/sign-in" className="text-pink-400 underline">Sign in</Link>
       </p>
     </form>
   );

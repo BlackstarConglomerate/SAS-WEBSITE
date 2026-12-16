@@ -34,7 +34,7 @@ export default function LeaderboardTable({ players }: { players: Row[] }) {
             role="tab"
             aria-selected={sort === s.key}
             onClick={() => setSort(s.key)}
-            className={`font-display shrink-0 rounded px-4 py-2 text-sm font-bold uppercase tracking-wide ${sort === s.key ? "bg-pink-500 text-white" : "bg-navy-800 text-white/70 hover:text-white"}`}
+            className={`font-display shrink-0 rounded px-4 py-2 text-sm font-bold uppercase tracking-wide ${sort === s.key ? "bg-pink-600 text-white" : "bg-navy-800 text-white/70 hover:text-white"}`}
           >
             {s.label}
           </button>
@@ -50,7 +50,7 @@ export default function LeaderboardTable({ players }: { players: Row[] }) {
               ) : (
                 <div className="font-display flex h-full items-center justify-center text-6xl font-extrabold text-white/10">{p.player_name.slice(0, 2).toUpperCase()}</div>
               )}
-              <span className="font-display absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-pink-500 text-lg font-extrabold">{i + 1}</span>
+              <span className="font-display absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-pink-600 text-lg font-extrabold">{i + 1}</span>
             </div>
             <div className="flex items-end justify-between gap-3 p-4">
               <div className="min-w-0">

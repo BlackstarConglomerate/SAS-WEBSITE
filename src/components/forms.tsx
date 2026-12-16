@@ -5,10 +5,10 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { fetchTeams, type DbTeam } from "@/lib/supabase/account";
 
 export const inputClass =
-  "w-full rounded border border-white/15 bg-navy-950 px-3 py-2.5 text-white placeholder:text-white/35 focus:border-pink-500 focus:outline-none disabled:opacity-60";
+  "w-full rounded border border-white/15 bg-navy-950 px-3 py-2.5 text-white placeholder:text-white/55 focus:border-pink-500 focus:outline-none disabled:opacity-60";
 
 export const buttonClass =
-  "font-display rounded bg-pink-500 px-5 py-3 font-bold uppercase tracking-wide hover:bg-pink-600 disabled:cursor-not-allowed disabled:opacity-60";
+  "font-display rounded bg-pink-600 px-5 py-3 font-bold uppercase tracking-wide hover:bg-pink-700 disabled:cursor-not-allowed disabled:opacity-60";
 
 export function Field({ label, hint, children, required }: { label: string; hint?: string; children: (id: string) => React.ReactNode; required?: boolean }) {
   const id = useId();
@@ -18,7 +18,7 @@ export function Field({ label, hint, children, required }: { label: string; hint
         {label} {required && <span className="text-pink-400" aria-hidden>*</span>}
       </label>
       {children(id)}
-      {hint && <p className="mt-1 text-xs text-white/50">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-white/65">{hint}</p>}
     </div>
   );
 }
@@ -120,7 +120,7 @@ export function TeamPicker({ value, onChange, excludeTeamId }: { value: TeamChoi
         ref={(el) => el?.setCustomValidity(value.teamId ? "" : "Pick your team, or choose \"My team isn't listed\".")}
       />
       <ul id={listId} aria-label="Teams" className="max-h-56 overflow-y-auto rounded border border-white/10 bg-navy-950">
-        {teams === null && !loadError && <li className="px-3 py-3 text-sm text-white/50">Loading teams…</li>}
+        {teams === null && !loadError && <li className="px-3 py-3 text-sm text-white/65">Loading teams…</li>}
         {loadError && <li className="px-3 py-3 text-sm text-rose-300">Teams couldn&apos;t be loaded. Refresh the page to try again.</li>}
         {filtered.map((t) => {
           const selected = value.teamId === t.id;
@@ -139,7 +139,7 @@ export function TeamPicker({ value, onChange, excludeTeamId }: { value: TeamChoi
             </li>
           );
         })}
-        {teams !== null && filtered.length === 0 && <li className="px-3 py-3 text-sm text-white/50">No teams match &ldquo;{query}&rdquo;.</li>}
+        {teams !== null && filtered.length === 0 && <li className="px-3 py-3 text-sm text-white/65">No teams match &ldquo;{query}&rdquo;.</li>}
       </ul>
       <button
         type="button"

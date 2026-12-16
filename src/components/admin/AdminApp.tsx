@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/lib/supabase/useAuth";
 import { ConfirmHost, Msg, sb, useSeasons, useTeams } from "./kit";
 import { EntriesPanel } from "./entries";
+import { InboxPanel } from "./inbox";
 import { SeasonsPanel, TeamsPanel } from "./league";
 import { AuditPanel, FixturesPanel, StatsPanel } from "./matches";
 import { PlayersPanel, RequestsPanel } from "./people";
@@ -12,6 +13,7 @@ import { PlayersPanel, RequestsPanel } from "./people";
 const tabs = [
   { id: "overview", label: "Overview" },
   { id: "requests", label: "Team requests" },
+  { id: "inbox", label: "Contact inbox" },
   { id: "entries", label: "Paid entries" },
   { id: "fixtures", label: "Fixtures & results" },
   { id: "stats", label: "Player stats" },
@@ -31,12 +33,12 @@ export default function AdminApp() {
     sb().from("profiles").select("role").eq("id", user.id).maybeSingle().then(({ data }) => setRole(data?.role ?? "player"));
   }, [user]);
 
-  if (loading || (user && role === null)) return <p className="animate-pulse py-16 text-center text-white/50">Checking your access…</p>;
+  if (loading || (user && role === null)) return <p className="animate-pulse py-16 text-center text-white/65">Checking your access…</p>;
   if (!user)
     return (
       <div className="py-16 text-center">
         <p className="text-white/70">Sign in with an admin account to use the dashboard.</p>
-        <Link href="/sign-in?next=/admin" className="font-display mt-4 inline-block rounded bg-pink-500 px-5 py-2.5 font-bold uppercase">Sign in</Link>
+        <Link href="/sign-in?next=/admin" className="font-display mt-4 inline-block rounded bg-pink-600 px-5 py-2.5 font-bold uppercase">Sign in</Link>
       </div>
     );
   if (role !== "admin") return <p className="py-16 text-center text-white/70">This account doesn&apos;t have admin access. Ask an existing admin to give you access from the Players tab.</p>;
@@ -58,7 +60,8 @@ function Dashboard({ myId }: { myId: string }) {
       n(sb().from("teams").select("id", head).eq("status", "active")),
       n(sb().from("matches").select("id", head).eq("status", "scheduled")),
       n(sb().from("matches").select("id", head).eq("status", "played")),
-    ]).then(([requests, players, teamCount, upcoming, played]) => setCounts({ requests, players, teams: teamCount, upcoming, played }));
+      n(sb().from("contact_messages").select("id", head).eq("status", "new")),
+    ]).then(([requests, players, teamCount, upcoming, played, inbox]) => setCounts({ requests, players, teams: teamCount, upcoming, played, inbox }));
   }, []);
 
   useEffect(() => {
@@ -72,6 +75,7 @@ function Dashboard({ myId }: { myId: string }) {
 
   const cards: { label: string; value: number | undefined; tab: Tab; hot?: boolean }[] = [
     { label: "Pending team requests", value: counts.requests, tab: "requests", hot: (counts.requests ?? 0) > 0 },
+    { label: "New messages", value: counts.inbox, tab: "inbox", hot: (counts.inbox ?? 0) > 0 },
     { label: "Players", value: counts.players, tab: "players" },
     { label: "Active teams", value: counts.teams, tab: "teams" },
     { label: "Upcoming fixtures", value: counts.upcoming, tab: "fixtures" },
@@ -87,10 +91,10 @@ function Dashboard({ myId }: { myId: string }) {
             key={t.id}
             onClick={() => setTab(t.id)}
             aria-current={tab === t.id ? "page" : undefined}
-            className={`font-display shrink-0 rounded px-3 py-2 text-left text-sm font-semibold uppercase tracking-wide ${tab === t.id ? "bg-pink-500 text-white" : "text-white/70 hover:bg-white/5 hover:text-white"}`}
+            className={`font-display shrink-0 rounded px-3 py-2 text-left text-sm font-semibold uppercase tracking-wide ${tab === t.id ? "bg-pink-600 text-white" : "text-white/70 hover:bg-white/5 hover:text-white"}`}
           >
             {t.label}
-            {t.id === "requests" && (counts.requests ?? 0) > 0 && <span className="ml-2 rounded-full bg-white px-1.5 text-xs text-navy-950">{counts.requests}</span>}
+            {(t.id === "requests" || t.id === "inbox") && (counts[t.id] ?? 0) > 0 && <span className="ml-2 rounded-full bg-white px-1.5 text-xs text-navy-950">{counts[t.id]}</span>}
           </button>
         ))}
       </nav>
@@ -98,7 +102,7 @@ function Dashboard({ myId }: { myId: string }) {
         {(teamsError || seasonsError) && <Msg msg={{ tone: "error", text: teamsError ?? seasonsError ?? "" }} />}
         {tab === "overview" && (
           <>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
               {cards.map((c) => (
                 <button key={c.label} onClick={() => setTab(c.tab)} className={`rounded-lg border bg-navy-900 p-4 text-left hover:border-pink-500/60 ${c.hot ? "border-pink-500" : "border-white/10"}`}>
                   <p className="font-display text-4xl font-extrabold">{c.value ?? "…"}</p>
@@ -125,6 +129,7 @@ function Dashboard({ myId }: { myId: string }) {
         {tab === "fixtures" && seasons && teams && <FixturesPanel seasons={seasons} teams={teams} />}
         {tab === "stats" && seasons && teams && <StatsPanel seasons={seasons} teams={teams} />}
         {tab === "entries" && seasons && teams && <EntriesPanel seasons={seasons} teams={teams} reloadSeasons={reloadSeasons} />}
+        {tab === "inbox" && <InboxPanel onChange={loadCounts} />}
         {tab === "audit" && <AuditPanel />}
       </div>
     </div>

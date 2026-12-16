@@ -60,19 +60,19 @@ export function RequestsPanel({ onChange }: { onChange?: () => void }) {
     >
       <Msg msg={act.msg} />
       {error && <Msg msg={{ tone: "error", text: error }} />}
-      {rows && shown.length === 0 && <p className="text-sm text-white/50">No {status} requests.</p>}
+      {rows && shown.length === 0 && <p className="text-sm text-white/65">No {status} requests.</p>}
       <ul className="divide-y divide-white/5">
         {shown.map((r) => (
           <li key={r.id} className="flex flex-col gap-3 py-3 lg:flex-row lg:items-center">
             <div className="min-w-0 flex-1">
               <p className="font-semibold">
                 {r.profile?.display_name ?? "Unknown player"}{" "}
-                <span className="font-normal text-white/50">({r.profile?.first_name} {r.profile?.surname})</span>
+                <span className="font-normal text-white/65">({r.profile?.first_name} {r.profile?.surname})</span>
               </p>
               <p className="text-sm text-white/70">
                 {r.kind === "transfer" ? "Transfer to " : "Join "}
                 {r.team ? <strong>{r.team.name}</strong> : <><strong>{r.requested_team_name}</strong> <span className="rounded bg-gold-400/15 px-1.5 text-xs text-gold-400">new team</span></>}
-                <span className="text-white/40"> · {ukDateTime(r.created_at)}</span>
+                <span className="text-white/60"> · {ukDateTime(r.created_at)}</span>
               </p>
               {r.note && <p className="mt-1 text-sm text-white/55">“{r.note}”</p>}
               {r.review_note && <p className="mt-1 text-sm text-white/55">Admin note: {r.review_note}</p>}
@@ -142,7 +142,7 @@ export function PlayersPanel({ myId }: { myId: string }) {
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] text-sm">
           <thead>
-            <tr className="border-b border-white/10 text-left text-xs uppercase tracking-wider text-white/50">
+            <tr className="border-b border-white/10 text-left text-xs uppercase tracking-wider text-white/65">
               <th className="py-2 pr-3">Player</th>
               <th className="py-2 pr-3">Email</th>
               <th className="py-2 pr-3">Team</th>
@@ -154,15 +154,15 @@ export function PlayersPanel({ myId }: { myId: string }) {
           <tbody>
             {shown.map((p) => (
               <tr key={p.id} className="border-b border-white/5 align-top">
-                <td className="py-2.5 pr-3"><p className="font-semibold">{p.display_name}</p><p className="text-white/50">{p.first_name} {p.surname}</p></td>
+                <td className="py-2.5 pr-3"><p className="font-semibold">{p.display_name}</p><p className="text-white/65">{p.first_name} {p.surname}</p></td>
                 <td className="py-2.5 pr-3 text-white/70">{p.email}</td>
-                <td className="py-2.5 pr-3">{p.team_name ?? <span className="text-white/40">None</span>}</td>
+                <td className="py-2.5 pr-3">{p.team_name ?? <span className="text-white/60">None</span>}</td>
                 <td className="py-2.5 pr-3 text-white/70">
                   {p.xbox_gamertag && <p>Xbox: {p.xbox_gamertag}</p>}
                   {p.psn_id && <p>PSN: {p.psn_id}</p>}
                   {p.pc_id && <p>PC: {p.pc_id}</p>}
                 </td>
-                <td className="py-2.5 pr-3 text-white/50">{new Date(p.created_at).toLocaleDateString("en-GB")}</td>
+                <td className="py-2.5 pr-3 text-white/65">{new Date(p.created_at).toLocaleDateString("en-GB")}</td>
                 <td className="py-2.5">
                   {p.role === "admin" ? (
                     <div className="flex items-center gap-2">
@@ -177,7 +177,7 @@ export function PlayersPanel({ myId }: { myId: string }) {
             ))}
           </tbody>
         </table>
-        {rows && shown.length === 0 && <p className="py-4 text-sm text-white/50">No players match.</p>}
+        {rows && shown.length === 0 && <p className="py-4 text-sm text-white/65">No players match.</p>}
       </div>
     </Panel>
   );
