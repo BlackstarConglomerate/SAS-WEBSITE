@@ -186,7 +186,7 @@ export const seasonWinners: SeasonWinners[] = [
   { season: 4, game: "EA SPORTS FC 26", playoffChampion: "Mortifera", cupWinner: "KA Gamers", regularSeasonChampion: "Paid In Full", ballonDor: "Brent" },
   { season: 3, game: "EA SPORTS FC 26", playoffChampion: "Carnivores", cupWinner: "Gherkin Jurkers", regularSeasonChampion: "To confirm", ballonDor: "Ds23-x" },
   { season: 2, game: "EA SPORTS FC 26", playoffChampion: "RxD", cupWinner: "Slick and Supreme", regularSeasonChampion: "Carnivores", ballonDor: "Dan Pike" },
-  { season: 1, game: "EA SPORTS FC 26", playoffChampion: "Reality", cupWinner: "RxD", regularSeasonChampion: "To confirm", ballonDor: "Joe30" },
+  { season: 1, game: "EA SPORTS FC 26", playoffChampion: "Reality", cupWinner: "RxD", regularSeasonChampion: "BDL (West) and Remz x Deans (East)", ballonDor: "Joe30" },
 ];
 
 /* ---------- Player awards (from the SAS Wall of Honours graphic) ---------- */
