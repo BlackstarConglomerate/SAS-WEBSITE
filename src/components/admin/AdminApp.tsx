@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/lib/supabase/useAuth";
 import { Msg, sb, useSeasons, useTeams } from "./kit";
+import { EntriesPanel } from "./entries";
 import { SeasonsPanel, TeamsPanel } from "./league";
 import { AuditPanel, FixturesPanel, StatsPanel } from "./matches";
 import { PlayersPanel, RequestsPanel } from "./people";
@@ -11,6 +12,7 @@ import { PlayersPanel, RequestsPanel } from "./people";
 const tabs = [
   { id: "overview", label: "Overview" },
   { id: "requests", label: "Team requests" },
+  { id: "entries", label: "Paid entries" },
   { id: "fixtures", label: "Fixtures & results" },
   { id: "stats", label: "Player stats" },
   { id: "league", label: "Seasons & divisions" },
@@ -121,6 +123,7 @@ function Dashboard({ myId }: { myId: string }) {
         {tab === "league" && seasons && teams && <SeasonsPanel seasons={seasons} reload={reloadSeasons} teams={teams} />}
         {tab === "fixtures" && seasons && teams && <FixturesPanel seasons={seasons} teams={teams} />}
         {tab === "stats" && seasons && teams && <StatsPanel seasons={seasons} teams={teams} />}
+        {tab === "entries" && seasons && teams && <EntriesPanel seasons={seasons} teams={teams} reloadSeasons={reloadSeasons} />}
         {tab === "audit" && <AuditPanel />}
       </div>
     </div>

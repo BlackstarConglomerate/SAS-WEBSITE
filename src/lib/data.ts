@@ -319,3 +319,26 @@ export const playerImages: Record<string, string> = {
 };
 
 export const playerImage = (name: string) => playerImages[name.trim().toLowerCase()];
+
+/** SAS Super League Season 6 format, entry and prizes, as set by the league. */
+export const superLeague = {
+  name: "SAS Super League",
+  season: "Season 6",
+  entryFee: 50,
+  deposit: 50,
+  playoffPlaces: 7,
+  competitions: [
+    { name: "Regular season", text: "Every team plays the league. The top 7 go straight to the playoffs.", href: "/league-table", prizes: ["Winner £500", "Runner-up £100"] },
+    { name: "Play-in", text: "Teams below 7th play a knockout. The winner takes the 8th playoff spot.", href: "/fixtures", prizes: ["Winner reaches the playoffs"] },
+    { name: "Conference Cup", text: "The remaining teams play for the Conference Cup after the regular season.", href: "/fixtures", prizes: ["Winner £150"] },
+    { name: "Playoffs", text: "The top 8 play for the Season 6 crown. Played last.", href: "/fixtures", prizes: ["Champion £700", "Runner-up £300"] },
+  ],
+  awards: ["Ballon d'Or £100", "Other season award winners share £100"],
+  order: "Regular season first, then the Conference Cup, then the playoffs.",
+  rules: [
+    "Entry is per team: a £50 entry fee plus a £50 deposit, paid together (£100).",
+    "One entry covers the regular season, the play-in, the Conference Cup and the playoffs.",
+    "The £50 deposit is refunded once your team completes all its regular season games. Teams that don't complete their games lose the deposit.",
+    "Teams that drop out before the season starts get a full refund. Teams that drop out after it starts get no refund.",
+  ],
+};

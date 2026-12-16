@@ -59,7 +59,7 @@ export function StandingsTable({ division, compact = false, limit }: { division:
           {rows.map((r: LiveStanding) => (
             <tr key={r.team_id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.03]">
               <td className={`px-3 py-2.5 text-center font-semibold ${r.position === 1 ? "text-pink-400" : "text-white/70"}`}>
-                <span className={`inline-block border-l-2 pl-2 ${r.position <= division.playoff_places ? "border-pink-500" : "border-transparent"}`}>{r.position}</span>
+                <span className={`inline-block border-l-2 pl-2 ${r.position <= division.playoff_places ? "border-pink-500" : division.playoff_places > 0 ? "border-gold-400/60" : "border-transparent"}`}>{r.position}</span>
               </td>
               <td className="px-2 py-2.5 font-medium">
                 <TeamLabel team={{ name: r.team_name, logo_url: r.logo_url, short_name: r.short_name }} size={compact ? 22 : 26} />

@@ -3,6 +3,7 @@ import Link from "next/link";
 import Carousel from "@/components/Carousel";
 import { Suspense } from "react";
 import { Loading } from "@/components/live";
+import { CompetitionCards } from "@/components/SeasonFormat";
 import NewsCard from "@/components/NewsCard";
 import { CompactTables, FeaturedPlayers, HomeMatches, SeasonName } from "@/components/sections";
 import { SampleBadge, SectionHeading } from "@/components/ui";
@@ -13,13 +14,6 @@ const shortcuts = [
   { href: "/fixtures", label: "Fixtures & results", image: "/images/winners/moneymanmics-holding-conference-cup.webp" },
   { href: "/leaderboards", label: "Leaderboards", image: "/images/players/chatgpt-image-jul-12-2026-12-05-51-pm.webp" },
   { href: "/past-winners", label: "Past winners", image: "/images/honours/sas-wall-of-winners.webp" },
-];
-
-const competitions = [
-  { name: "Premier Division", text: "Ten teams. Top four reach the playoffs.", href: "/league-table", fee: "Free entry" },
-  { name: "Championship", text: "Nine teams chasing promotion.", href: "/league-table", fee: "Free entry" },
-  { name: "SAS Cup", text: "Knockout cup for every registered team.", href: "/fixtures", fee: "Entry fee to be confirmed" },
-  { name: "Playoffs", text: "The Season 6 crown and the SAS playoff trophy.", href: "/past-winners", fee: "Qualify through the league" },
 ];
 
 export default function Home() {
@@ -90,16 +84,8 @@ export default function Home() {
 
       {/* Competitions */}
       <section className="mx-auto max-w-7xl px-4 pt-12">
-        <SectionHeading title="Competitions" href="/eafc" linkLabel="EAFC hub" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {competitions.map((c) => (
-            <Link key={c.name} href={c.href} className="group rounded-lg border border-white/10 bg-gradient-to-br from-navy-800 to-navy-900 p-5 hover:border-pink-500/60">
-              <h3 className="font-display text-xl font-bold uppercase">{c.name}</h3>
-              <p className="mt-1 text-sm text-white/70">{c.text}</p>
-              <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-gold-400">{c.fee}</p>
-            </Link>
-          ))}
-        </div>
+        <SectionHeading title="SAS Super League Season 6" href="/eafc#format" linkLabel="Entry and prizes" />
+        <CompetitionCards />
       </section>
 
       {/* News */}

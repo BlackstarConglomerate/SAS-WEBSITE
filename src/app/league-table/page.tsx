@@ -15,7 +15,8 @@ export default function LeagueTablePage() {
           <AllTables />
         </Suspense>
         <p className="flex flex-wrap items-center gap-2 text-sm text-white/60">
-          <span className="inline-block h-4 border-l-2 border-pink-500" /> Playoff places
+          <span className="inline-block h-4 border-l-2 border-pink-500" /> Playoffs
+          <span className="ml-4 inline-block h-4 border-l-2 border-gold-400/60" /> Play-in for the 8th playoff spot, then Conference Cup
           <span className="ml-4 text-white/40"><span className="text-gold-400">*</span> includes a points adjustment</span>
         </p>
       </div>

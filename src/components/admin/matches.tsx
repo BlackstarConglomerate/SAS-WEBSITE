@@ -361,6 +361,7 @@ const tableLabels: Record<string, string> = {
   profiles: "Player role",
   team_requests: "Team request",
   team_memberships: "Team membership",
+  competition_entries: "Paid entry",
 };
 
 const skip = new Set(["updated_at", "created_at", "id"]);

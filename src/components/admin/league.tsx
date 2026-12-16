@@ -183,7 +183,7 @@ function DivisionsPanel({ season, teams }: { season: Season; teams: Team[] }) {
   const [adjustments, , reloadAdj] = useData<Adjustment[]>(loadAdj);
   const reloadAll = () => { reloadDivs(); reloadMembers(); reloadAdj(); };
   const act = useAction(reloadAll);
-  const [newDiv, setNewDiv] = useState({ name: "", playoff_places: 4 });
+  const [newDiv, setNewDiv] = useState({ name: "", playoff_places: 7 });
 
   const addDivision = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -191,7 +191,7 @@ function DivisionsPanel({ season, teams }: { season: Season; teams: Team[] }) {
       () => sb().from("divisions").insert({ season_id: season.id, name: newDiv.name.trim(), playoff_places: newDiv.playoff_places, sort_order: (divisions?.length ?? 0) + 1 }),
       `Added ${newDiv.name}.`,
     );
-    if (ok) setNewDiv({ name: "", playoff_places: 4 });
+    if (ok) setNewDiv({ name: "", playoff_places: 7 });
   };
 
   const teamName = (id: string) => teams.find((t) => t.id === id)?.name ?? "Unknown team";
