@@ -9,14 +9,15 @@ The website for the SAS Gaming EA SPORTS FC 27 Clubs league: league tables, fixt
 | 1 | Foundation and design: brand, header, navigation, footer, mobile menu | Done |
 | 2 | All 10 public pages with clearly labelled sample data | Done |
 | 3 | Accounts and profiles (Supabase Auth): sign-up with gaming IDs and required team | Done |
-| 4 | Admin dashboard and live data | Next |
+| 4 | Admin dashboard (`/admin`) and live data | Done |
 | 5 | Paid competitions (Stripe) | Planned |
 | 6 | Launch checks, contact form, custom domain, Supabase email sender (SMTP) | Planned |
 
 ## What is real and what is sample data
 
 - **Real:** past winners and player awards (from the SAS Wall of Winners and Wall of Honours graphics), team names and logos, player and trophy graphics.
-- **Sample, for layout only:** Season 6 standings, fixtures, results, leaderboard stats, news articles and the example profile. These are marked with a gold "Sample" badge on the site and `sample: true` in `src/lib/data.ts`.
+- **Live from the database:** league tables, fixtures, results and leaderboards, entered by admins at `/admin`.
+- **Sample, for layout only:** news articles. These are marked with a gold "Sample" badge on the site and `sample: true` in `src/lib/data.ts`.
 - **Preview only:** the contact form does not send anything yet.
 
 ## Pages
@@ -46,7 +47,7 @@ Accounts use the website's own Supabase project (`idzesrzrpddwmhmaenjq`), separa
 | `team_requests` | Join, transfer and missing-team requests waiting for an admin | The player and admins |
 
 - Signing up creates the profile and the team request in one step (database trigger on new accounts).
-- Players change teams through `request_team()`; only admins can approve, which happens in the admin dashboard (phase 4).
+- Players change teams through `request_team()`; only admins can approve, which happens in the admin dashboard.
 - Players cannot make themselves admins. Grant admin in the Supabase SQL editor: `update profiles set role = 'admin' where id = '<user id>';`
 - `public_players()` returns gaming names and current team only, for leaderboards.
 
