@@ -99,7 +99,40 @@ export function Search({ value, onChange, placeholder = "Search" }: { value: str
   return <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} className={`${input} max-w-xs`} />;
 }
 
-export const confirmAction = (text: string) => window.confirm(text);
+/**
+ * In-page confirmation. The browser's own confirm box is blocked in some embedded browsers,
+ * which made buttons look dead, so the dashboard shows its own dialog instead.
+ */
+type ConfirmRequest = { text: string; resolve: (ok: boolean) => void };
+let openConfirm: ((r: ConfirmRequest) => void) | null = null;
+export const confirmAction = (text: string) =>
+  new Promise<boolean>((resolve) => (openConfirm ? openConfirm({ text, resolve }) : resolve(window.confirm(text))));
+
+export function ConfirmHost() {
+  const [req, setReq] = useState<ConfirmRequest | null>(null);
+  useEffect(() => {
+    openConfirm = (r) => setReq(r);
+    return () => {
+      openConfirm = null;
+    };
+  }, []);
+  if (!req) return null;
+  const answer = (ok: boolean) => {
+    req.resolve(ok);
+    setReq(null);
+  };
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => answer(false)}>
+      <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-text" className="w-full max-w-md rounded-lg border border-white/15 bg-navy-900 p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <p id="confirm-text" className="text-white/90">{req.text}</p>
+        <div className="mt-5 flex justify-end gap-2">
+          <button autoFocus className={btnGhost} onClick={() => answer(false)}>Cancel</button>
+          <button className={btn} onClick={() => answer(true)}>Confirm</button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export const matches = (q: string, ...fields: (string | null | undefined)[]) => {
   const s = q.trim().toLowerCase();

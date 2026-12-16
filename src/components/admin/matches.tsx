@@ -87,8 +87,8 @@ export function FixturesPanel({ seasons, teams }: { seasons: Season[]; teams: Te
     if (ok) setEditing(null);
   };
 
-  const remove = (m: Match) => {
-    if (!confirmAction(`Delete ${name(m.home_team_id)} v ${name(m.away_team_id)} for good? To keep a record, set it to Cancelled instead.`)) return;
+  const remove = async (m: Match) => {
+    if (!(await confirmAction(`Delete ${name(m.home_team_id)} v ${name(m.away_team_id)} for good? To keep a record, set it to Cancelled instead.`))) return;
     act.run(() => sb().from("matches").delete().eq("id", m.id), "Fixture deleted.");
   };
 
@@ -335,7 +335,7 @@ export function StatsPanel({ seasons, teams }: { seasons: Season[]; teams: Team[
                   <td className={cell}>{s.published ? "Yes" : <span className="text-rose-300">Hidden</span>}</td>
                   <td className={`${cell} whitespace-nowrap text-right`}>
                     <button className={btnGhost} onClick={() => setEditing(s)}>Edit</button>{" "}
-                    <button className={btnDanger} disabled={act.busy} onClick={() => confirmAction(`Delete ${s.player_name}'s stats for this season?`) && act.run(() => sb().from("player_stats").delete().eq("id", s.id), `Deleted ${s.player_name}'s stats.`)}>Delete</button>
+                    <button className={btnDanger} disabled={act.busy} onClick={() => confirmAction(`Delete ${s.player_name}'s stats for this season?`).then((ok) => ok && act.run(() => sb().from("player_stats").delete().eq("id", s.id), `Deleted ${s.player_name}'s stats.`))}>Delete</button>
                   </td>
                 </tr>
               ),

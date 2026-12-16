@@ -50,7 +50,7 @@ export function EntriesPanel({ seasons, teams, reloadSeasons }: { seasons: Seaso
       kind === "deposit"
         ? `${team} completed all its regular season games? This refunds the ${pounds(amount)} deposit to their card through Stripe. It can't be undone.`
         : `${team} dropped out before the season started? This refunds ${pounds(amount)} in full through Stripe and removes their entry. It can't be undone.`;
-    if (!confirmAction(text)) return;
+    if (!(await confirmAction(text))) return;
     await act.run(async () => {
       const { data } = await sb().auth.getSession();
       const res = await fetch("/api/admin/entries", {
@@ -63,14 +63,14 @@ export function EntriesPanel({ seasons, teams, reloadSeasons }: { seasons: Seaso
     }, `Refunded ${pounds(amount)} to ${team}.`);
   };
 
-  const forfeit = (e: Entry) => {
-    if (!confirmAction(`${name(e.team_id)} didn't complete its regular season games? Their ${pounds(e.deposit_pence)} deposit is kept.`)) return;
+  const forfeit = async (e: Entry) => {
+    if (!(await confirmAction(`${name(e.team_id)} didn't complete its regular season games? Their ${pounds(e.deposit_pence)} deposit is kept.`))) return;
     act.run(() => sb().from("competition_entries").update({ deposit_status: "forfeited", admin_note: "Did not complete regular season games" }).eq("id", e.id), "Deposit marked as kept.");
   };
 
-  const toggleOpen = () => {
+  const toggleOpen = async () => {
     const open = !season.entries_open;
-    if (!confirmAction(open ? `Open paid entries for ${season.name}? Players can pay straight away.` : `Close entries for ${season.name}?`)) return;
+    if (!(await confirmAction(open ? `Open paid entries for ${season.name}? Players can pay straight away.` : `Close entries for ${season.name}?`))) return;
     act.run(() => sb().from("seasons").update({ entries_open: open }).eq("id", season.id), open ? "Entries are open." : "Entries are closed.");
   };
 

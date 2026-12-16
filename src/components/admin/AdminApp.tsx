@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/lib/supabase/useAuth";
-import { Msg, sb, useSeasons, useTeams } from "./kit";
+import { ConfirmHost, Msg, sb, useSeasons, useTeams } from "./kit";
 import { EntriesPanel } from "./entries";
 import { SeasonsPanel, TeamsPanel } from "./league";
 import { AuditPanel, FixturesPanel, StatsPanel } from "./matches";
@@ -80,6 +80,7 @@ function Dashboard({ myId }: { myId: string }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
+      <ConfirmHost />
       <nav aria-label="Admin sections" className="no-scrollbar flex gap-1 overflow-x-auto lg:sticky lg:top-28 lg:flex-col lg:self-start">
         {tabs.map((t) => (
           <button

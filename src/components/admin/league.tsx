@@ -36,8 +36,8 @@ export function TeamsPanel({ teams, reload }: { teams: Team[]; reload: () => voi
     if (ok) setEditing(null);
   };
 
-  const setStatus = (t: Team, status: "active" | "archived") => {
-    if (status === "archived" && !confirmAction(`Archive ${t.name}? It disappears from sign-up and team pickers. Past results stay.`)) return;
+  const setStatus = async (t: Team, status: "active" | "archived") => {
+    if (status === "archived" && !(await confirmAction(`Archive ${t.name}? It disappears from sign-up and team pickers. Past results stay.`))) return;
     act.run(() => sb().from("teams").update({ status }).eq("id", t.id), status === "archived" ? `Archived ${t.name}.` : `Restored ${t.name}.`);
   };
 
@@ -111,7 +111,7 @@ export function SeasonsPanel({ seasons, reload, teams }: { seasons: Season[]; re
   };
 
   const makeCurrent = async (s: Season) => {
-    if (!confirmAction(`Make ${s.name} the current season? The public pages switch to it straight away.`)) return;
+    if (!(await confirmAction(`Make ${s.name} the current season? The public pages switch to it straight away.`))) return;
     await act.run(async () => {
       const off = await sb().from("seasons").update({ is_current: false }).eq("is_current", true);
       if (off.error) return off;
@@ -229,8 +229,8 @@ function DivisionCard({ division: d, teams, inDivision, adjustments, teamName, a
   const [addTeam, setAddTeam] = useState("");
   const [adj, setAdj] = useState({ team_id: "", points: -3, reason: "" });
 
-  const remove = () => {
-    if (!confirmAction(`Delete ${d.name}? Its teams are unlinked and its points adjustments deleted. Fixtures stay but lose their division.`)) return;
+  const remove = async () => {
+    if (!(await confirmAction(`Delete ${d.name}? Its teams are unlinked and its points adjustments deleted. Fixtures stay but lose their division.`))) return;
     act.run(() => sb().from("divisions").delete().eq("id", d.id), `Deleted ${d.name}.`);
   };
 
@@ -266,7 +266,7 @@ function DivisionCard({ division: d, teams, inDivision, adjustments, teamName, a
             <button
               aria-label={`Remove ${teamName(id)} from ${d.name}`}
               className="rounded px-1.5 text-white/50 hover:bg-rose-400/20 hover:text-rose-200"
-              onClick={() => confirmAction(`Remove ${teamName(id)} from ${d.name}? Their results stay but they leave this table.`) && act.run(() => sb().from("division_teams").delete().eq("division_id", d.id).eq("team_id", id), `Removed ${teamName(id)}.`)}
+              onClick={() => confirmAction(`Remove ${teamName(id)} from ${d.name}? Their results stay but they leave this table.`).then((ok) => ok && act.run(() => sb().from("division_teams").delete().eq("division_id", d.id).eq("team_id", id), `Removed ${teamName(id)}.`))}
             >
               ×
             </button>
@@ -290,7 +290,7 @@ function DivisionCard({ division: d, teams, inDivision, adjustments, teamName, a
           <li key={a.id} className="flex items-center gap-2">
             <span className={`w-10 font-bold ${a.points < 0 ? "text-rose-300" : "text-emerald-300"}`}>{a.points > 0 ? `+${a.points}` : a.points}</span>
             <span className="flex-1">{teamName(a.team_id)} <span className="text-white/50">· {a.reason}</span></span>
-            <button className={btnDanger} disabled={act.busy} onClick={() => confirmAction("Delete this points adjustment?") && act.run(() => sb().from("points_adjustments").delete().eq("id", a.id), "Adjustment deleted.")}>Delete</button>
+            <button className={btnDanger} disabled={act.busy} onClick={() => confirmAction("Delete this points adjustment?").then((ok) => ok && act.run(() => sb().from("points_adjustments").delete().eq("id", a.id), "Adjustment deleted."))}>Delete</button>
           </li>
         ))}
         {adjustments.length === 0 && <li className="text-white/40">None</li>}

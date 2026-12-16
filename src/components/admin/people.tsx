@@ -36,10 +36,10 @@ export function RequestsPanel({ onChange }: { onChange?: () => void }) {
     onChange?.();
   });
 
-  const review = (r: Request, approve: boolean) => {
+  const review = async (r: Request, approve: boolean) => {
     const target = r.team?.name ?? `new team "${r.requested_team_name}"`;
     const who = r.profile?.display_name ?? "this player";
-    if (!confirmAction(approve ? `Approve ${who} joining ${target}?${r.requested_team_name ? " This creates the team." : ""}` : `Reject ${who}'s request for ${target}?`)) return;
+    if (!(await confirmAction(approve ? `Approve ${who} joining ${target}?${r.requested_team_name ? " This creates the team." : ""}` : `Reject ${who}'s request for ${target}?`))) return;
     act.run(() => sb().rpc("review_team_request", { p_request: r.id, p_approve: approve, p_note: notes[r.id]?.trim() || null }), approve ? `Approved: ${who} is now in ${target}.` : `Rejected ${who}'s request.`);
   };
 
@@ -118,8 +118,8 @@ export function PlayersPanel({ myId }: { myId: string }) {
     (p) => matches(q, p.display_name, p.first_name, p.surname, p.email, p.xbox_gamertag, p.psn_id, p.pc_id) && (!team || (p.team_name ?? "No team") === team),
   );
 
-  const setRole = (p: Player, role: "admin" | "player") => {
-    if (!confirmAction(role === "admin" ? `Give ${p.display_name} full admin access?` : `Remove admin access from ${p.display_name}?`)) return;
+  const setRole = async (p: Player, role: "admin" | "player") => {
+    if (!(await confirmAction(role === "admin" ? `Give ${p.display_name} full admin access?` : `Remove admin access from ${p.display_name}?`))) return;
     act.run(() => sb().from("profiles").update({ role }).eq("id", p.id), role === "admin" ? `${p.display_name} is now an admin.` : `${p.display_name} is no longer an admin.`);
   };
 
