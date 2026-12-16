@@ -184,7 +184,7 @@ export type SeasonWinners = {
 export const seasonWinners: SeasonWinners[] = [
   { season: 5, game: "EA SPORTS FC 26", playoffChampion: "Reform X", cupWinner: "Old Time Gamers", regularSeasonChampion: "Reform X", ballonDor: "Adzinho" },
   { season: 4, game: "EA SPORTS FC 26", playoffChampion: "Mortifera", cupWinner: "KA Gamers", regularSeasonChampion: "Paid In Full", ballonDor: "Brent" },
-  { season: 3, game: "EA SPORTS FC 26", playoffChampion: "Carnivores", cupWinner: "Gherkin Jurkers", regularSeasonChampion: "To confirm", ballonDor: "Ds23-x" },
+  { season: 3, game: "EA SPORTS FC 26", playoffChampion: "Carnivores", cupWinner: "Gherkin Jurkers", regularSeasonChampion: "Paid In Full", ballonDor: "Ds23-x" },
   { season: 2, game: "EA SPORTS FC 26", playoffChampion: "RxD", cupWinner: "Slick and Supreme", regularSeasonChampion: "Carnivores", ballonDor: "Dan Pike" },
   { season: 1, game: "EA SPORTS FC 26", playoffChampion: "Reality", cupWinner: "RxD", regularSeasonChampion: "BDL (West) and Remz x Deans (East)", ballonDor: "Joe30" },
 ];
