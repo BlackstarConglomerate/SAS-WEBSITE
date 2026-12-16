@@ -16,7 +16,7 @@ The website for the SAS Gaming EA SPORTS FC 27 Clubs league: league tables, fixt
 ## What is real and what is sample data
 
 - **Real:** past winners and player awards (from the SAS Wall of Winners and Wall of Honours graphics), team names and logos, player and trophy graphics.
-- **Sample, for layout only:** Season 6 standings, fixtures, results, leaderboard stats, news articles, the example profile and the slogan. These are marked with a gold "Sample" badge on the site and `sample: true` in `src/lib/data.ts`.
+- **Sample, for layout only:** Season 6 standings, fixtures, results, leaderboard stats, news articles and the example profile. These are marked with a gold "Sample" badge on the site and `sample: true` in `src/lib/data.ts`.
 - **Preview only:** the sign-up, sign-in and contact forms do not save or send anything yet.
 
 ## Pages

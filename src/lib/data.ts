@@ -304,6 +304,5 @@ export const slides = [
 export const site = {
   name: "Slick and Supreme Gaming",
   short: "SAS Gaming",
-  slogan: "Compete slick. Win supreme.", // placeholder: replace with the official slogan
-  sloganIsPlaceholder: true,
+  slogan: "Play Slick and Rise Supreme",
 };
