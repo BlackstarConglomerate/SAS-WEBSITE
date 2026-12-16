@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { useAuth } from "@/lib/supabase/useAuth";
 
 export const mainNav = [
   { href: "/", label: "Home" },
@@ -24,6 +25,7 @@ const gameNav = [
 export default function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { user, loading } = useAuth();
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
@@ -73,19 +75,30 @@ export default function Header() {
           </ul>
         </nav>
 
-        <div className="ml-auto hidden items-center gap-2 sm:flex">
-          <Link
-            href="/sign-in"
-            className="font-display rounded px-4 py-2 text-sm font-semibold uppercase tracking-wide text-white/90 hover:text-white"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/sign-up"
-            className="font-display rounded bg-pink-500 px-4 py-2 text-sm font-bold uppercase tracking-wide text-white hover:bg-pink-600"
-          >
-            Sign up
-          </Link>
+        <div className={`ml-auto hidden items-center gap-2 transition-opacity sm:flex ${loading ? "opacity-0" : "opacity-100"}`}>
+          {user ? (
+            <Link
+              href="/profile"
+              className="font-display rounded bg-pink-500 px-4 py-2 text-sm font-bold uppercase tracking-wide text-white hover:bg-pink-600"
+            >
+              My profile
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/sign-in"
+                className="font-display rounded px-4 py-2 text-sm font-semibold uppercase tracking-wide text-white/90 hover:text-white"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/sign-up"
+                className="font-display rounded bg-pink-500 px-4 py-2 text-sm font-bold uppercase tracking-wide text-white hover:bg-pink-600"
+              >
+                Sign up
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -120,12 +133,20 @@ export default function Header() {
               </li>
             ))}
             <li className="flex gap-3 py-4 sm:hidden">
-              <Link href="/sign-in" onClick={() => setOpen(false)} className="font-display flex-1 rounded border border-white/20 py-2.5 text-center font-semibold uppercase">
-                Sign in
-              </Link>
-              <Link href="/sign-up" onClick={() => setOpen(false)} className="font-display flex-1 rounded bg-pink-500 py-2.5 text-center font-bold uppercase">
-                Sign up
-              </Link>
+              {user ? (
+                <Link href="/profile" onClick={() => setOpen(false)} className="font-display flex-1 rounded bg-pink-500 py-2.5 text-center font-bold uppercase">
+                  My profile
+                </Link>
+              ) : (
+                <>
+                  <Link href="/sign-in" onClick={() => setOpen(false)} className="font-display flex-1 rounded border border-white/20 py-2.5 text-center font-semibold uppercase">
+                    Sign in
+                  </Link>
+                  <Link href="/sign-up" onClick={() => setOpen(false)} className="font-display flex-1 rounded bg-pink-500 py-2.5 text-center font-bold uppercase">
+                    Sign up
+                  </Link>
+                </>
+              )}
             </li>
           </ul>
         </nav>

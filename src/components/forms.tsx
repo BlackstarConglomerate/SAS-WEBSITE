@@ -1,11 +1,14 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
-import { teams } from "@/lib/data";
-import { TeamBadge } from "./ui";
+import Image from "next/image";
+import { useEffect, useId, useMemo, useState } from "react";
+import { fetchTeams, type DbTeam } from "@/lib/supabase/account";
 
 export const inputClass =
-  "w-full rounded border border-white/15 bg-navy-950 px-3 py-2.5 text-white placeholder:text-white/35 focus:border-pink-500 focus:outline-none";
+  "w-full rounded border border-white/15 bg-navy-950 px-3 py-2.5 text-white placeholder:text-white/35 focus:border-pink-500 focus:outline-none disabled:opacity-60";
+
+export const buttonClass =
+  "font-display rounded bg-pink-500 px-5 py-3 font-bold uppercase tracking-wide hover:bg-pink-600 disabled:cursor-not-allowed disabled:opacity-60";
 
 export function Field({ label, hint, children, required }: { label: string; hint?: string; children: (id: string) => React.ReactNode; required?: boolean }) {
   const id = useId();
@@ -20,32 +23,75 @@ export function Field({ label, hint, children, required }: { label: string; hint
   );
 }
 
-export function PreviewNotice({ children }: { children: React.ReactNode }) {
+export function Notice({ tone = "info", children }: { tone?: "info" | "error" | "success"; children: React.ReactNode }) {
+  const c =
+    tone === "error"
+      ? "border-rose-400/40 bg-rose-400/10 text-rose-200"
+      : tone === "success"
+        ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-200"
+        : "border-gold-400/40 bg-gold-400/10 text-gold-400";
   return (
-    <div role="status" className="rounded border border-gold-400/40 bg-gold-400/10 px-4 py-3 text-sm text-gold-400">
+    <div role={tone === "error" ? "alert" : "status"} className={`rounded border px-4 py-3 text-sm ${c}`}>
       {children}
     </div>
   );
 }
 
+export function TeamCrest({ team, size = 24 }: { team: Pick<DbTeam, "name" | "logo_url" | "short_name">; size?: number }) {
+  if (team.logo_url) {
+    return <Image src={team.logo_url} alt="" width={size} height={size} className="shrink-0 rounded-full bg-black object-cover" style={{ width: size, height: size }} />;
+  }
+  return (
+    <span aria-hidden className="font-display inline-flex shrink-0 items-center justify-center rounded-full bg-navy-600 text-[10px] font-bold" style={{ width: size, height: size }}>
+      {team.short_name ?? team.name.slice(0, 3).toUpperCase()}
+    </span>
+  );
+}
+
+export type TeamChoice = { teamId: string | null; teamName: string | null };
+
 /** Searchable team picker with a "my team isn't listed" request path. */
-export function TeamPicker({ name = "team" }: { name?: string }) {
+export function TeamPicker({ value, onChange, excludeTeamId }: { value: TeamChoice; onChange: (v: TeamChoice) => void; excludeTeamId?: string | null }) {
+  const [teams, setTeams] = useState<DbTeam[] | null>(null);
+  const [loadError, setLoadError] = useState(false);
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<string | null>(null);
-  const [requesting, setRequesting] = useState(false);
+  const [requesting, setRequesting] = useState(value.teamName !== null);
   const listId = useId();
+
+  useEffect(() => {
+    fetchTeams().then(setTeams).catch(() => setLoadError(true));
+  }, []);
+
   const filtered = useMemo(
-    () => teams.filter((t) => t.name.toLowerCase().includes(query.trim().toLowerCase())),
-    [query],
+    () => (teams ?? []).filter((t) => t.id !== excludeTeamId && t.name.toLowerCase().includes(query.trim().toLowerCase())),
+    [teams, query, excludeTeamId],
   );
 
   if (requesting) {
     return (
       <div className="space-y-3 rounded border border-white/10 bg-navy-950/50 p-4">
-        <Field label="Your team's name" hint="An admin will review your team. Your account stays pending until it's approved." required>
-          {(id) => <input id={id} name="requestedTeam" required className={inputClass} placeholder="e.g. Northside FC" />}
+        <Field label="Your team's name" hint="An admin will review your team before it's added." required>
+          {(id) => (
+            <input
+              id={id}
+              required
+              minLength={2}
+              maxLength={40}
+              value={value.teamName ?? ""}
+              onChange={(e) => onChange({ teamId: null, teamName: e.target.value })}
+              className={inputClass}
+              placeholder="e.g. Northside FC"
+            />
+          )}
         </Field>
-        <button type="button" onClick={() => setRequesting(false)} className="text-sm text-pink-400 hover:underline">
+        <button
+          type="button"
+          onClick={() => {
+            setRequesting(false);
+            onChange({ teamId: null, teamName: null });
+          }}
+          className="text-sm text-pink-400 hover:underline"
+        >
           ← Pick from the team list instead
         </button>
       </div>
@@ -63,45 +109,48 @@ export function TeamPicker({ name = "team" }: { name?: string }) {
         placeholder="Search teams"
         className={inputClass}
       />
+      {/* Carries the browser's "required" check for the picker. */}
       <input
-        name={name}
-        value={selected ?? ""}
+        value={value.teamId ?? ""}
         onChange={() => {}}
         required
         tabIndex={-1}
         aria-hidden
         className="sr-only"
-        ref={(el) => el?.setCustomValidity(selected ? "" : "Pick your team, or choose \"My team isn't listed\".")}
+        ref={(el) => el?.setCustomValidity(value.teamId ? "" : "Pick your team, or choose \"My team isn't listed\".")}
       />
-      <ul id={listId} role="listbox" aria-label="Teams" className="max-h-56 overflow-y-auto rounded border border-white/10 bg-navy-950">
-        {filtered.map((t) => (
-          <li key={t.id} role="option" aria-selected={selected === t.id}>
-            <button
-              type="button"
-              onClick={() => setSelected(t.id)}
-              aria-pressed={selected === t.id}
-              className={`flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-white/5 ${selected === t.id ? "bg-pink-500/15 text-pink-300" : ""}`}
-            >
-              <TeamBadge id={t.id} size={24} />
-              {t.name}
-              {selected === t.id && <span className="ml-auto text-xs font-bold uppercase">Selected</span>}
-            </button>
-          </li>
-        ))}
-        {filtered.length === 0 && <li className="px-3 py-3 text-sm text-white/50">No teams match &ldquo;{query}&rdquo;.</li>}
+      <ul id={listId} aria-label="Teams" className="max-h-56 overflow-y-auto rounded border border-white/10 bg-navy-950">
+        {teams === null && !loadError && <li className="px-3 py-3 text-sm text-white/50">Loading teams…</li>}
+        {loadError && <li className="px-3 py-3 text-sm text-rose-300">Teams couldn&apos;t be loaded. Refresh the page to try again.</li>}
+        {filtered.map((t) => {
+          const selected = value.teamId === t.id;
+          return (
+            <li key={t.id}>
+              <button
+                type="button"
+                aria-pressed={selected}
+                onClick={() => onChange({ teamId: t.id, teamName: null })}
+                className={`flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-white/5 ${selected ? "bg-pink-500/15 text-pink-300" : ""}`}
+              >
+                <TeamCrest team={t} />
+                {t.name}
+                {selected && <span className="ml-auto text-xs font-bold uppercase">Selected</span>}
+              </button>
+            </li>
+          );
+        })}
+        {teams !== null && filtered.length === 0 && <li className="px-3 py-3 text-sm text-white/50">No teams match &ldquo;{query}&rdquo;.</li>}
       </ul>
-      <button type="button" onClick={() => setRequesting(true)} className="text-sm text-pink-400 hover:underline">
+      <button
+        type="button"
+        onClick={() => {
+          setRequesting(true);
+          onChange({ teamId: null, teamName: "" });
+        }}
+        className="text-sm text-pink-400 hover:underline"
+      >
         My team isn&apos;t listed
       </button>
     </div>
   );
-}
-
-export function useFakeSubmit() {
-  const [sent, setSent] = useState(false);
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setSent(true);
-  };
-  return { sent, onSubmit, show: () => setSent(true) };
 }
