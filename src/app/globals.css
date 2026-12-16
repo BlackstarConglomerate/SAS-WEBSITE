@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-950: #0f0d24;
+  --color-navy-900: #1b173c;
+  --color-navy-800: #251f4f;
+  --color-navy-700: #322a66;
+  --color-navy-600: #453b85;
+  --color-pink-500: #f04c8b;
+  --color-pink-400: #f46fa3;
+  --color-pink-600: #d93576;
+  --color-gold-400: #e7c46a;
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-barlow);
+}
+
+html {
+  background: var(--color-navy-950);
+  color: #fff;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-barlow), system-ui, sans-serif;
+  letter-spacing: 0.01em;
+}
+
+/* Hide scrollbars on swipe tracks */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-pink-400);
+  outline-offset: 2px;
+}
