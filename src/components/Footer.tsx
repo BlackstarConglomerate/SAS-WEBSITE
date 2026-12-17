@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/lib/data";
+import { CookieSettingsLink } from "./CookieConsent";
 
 export default function Footer() {
   return (
@@ -44,7 +45,7 @@ export default function Footer() {
       </div>
       <div className="border-t border-white/5">
         <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-white/60">
-          © 2026 {site.name}. Not affiliated with or endorsed by Electronic Arts. EA SPORTS FC is a trademark of Electronic Arts Inc.
+          © 2026 {site.name}. Not affiliated with or endorsed by Electronic Arts. EA SPORTS FC is a trademark of Electronic Arts Inc. <CookieSettingsLink />
         </p>
       </div>
     </footer>

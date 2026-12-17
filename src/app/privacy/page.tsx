@@ -39,6 +39,7 @@ export default function PrivacyPage() {
         <h2>Our legal bases (UK GDPR)</h2>
         <ul>
           <li><strong>Contract:</strong> running your account, competitions, entries, refunds and prizes.</li>
+          <li><strong>Consent:</strong> Google Analytics cookies, only if you accept them.</li>
           <li><strong>Legitimate interests:</strong> keeping competitions fair, preventing cheating and abuse, keeping change history, and replying to messages.</li>
           <li><strong>Legal obligation:</strong> keeping payment records for tax and accounting.</li>
         </ul>
@@ -47,14 +48,22 @@ export default function PrivacyPage() {
         <p>We don&apos;t sell your data. We use these service providers, who process it on our behalf:</p>
         <ul>
           <li><strong>Supabase</strong>: database and sign-in, hosted in the EU (Ireland).</li>
-          <li><strong>Vercel</strong>: hosts the website.</li>
+          <li><strong>Vercel</strong>: hosts the website and provides cookieless visitor statistics.</li>
           <li><strong>Stripe</strong>: takes payments and refunds.</li>
+          <li><strong>Google Analytics</strong>: site analytics, only if you accept analytics cookies.</li>
           <li><strong>Resend</strong>: sends account emails such as sign-up confirmation and password reset.</li>
         </ul>
         <p>Some of these providers may process data outside the UK. Where they do, they use safeguards approved under UK law, such as the UK International Data Transfer Addendum.</p>
 
-        <h2>Cookies and local storage</h2>
-        <p>We only use what&apos;s needed to keep you signed in: your browser stores a sign-in session for this site. We don&apos;t use advertising or tracking cookies. Stripe sets its own cookies on its checkout page to prevent fraud.</p>
+        <h2 id="cookies">Cookies, local storage and analytics</h2>
+        <ul>
+          <li><strong>Sign-in (always on):</strong> your browser stores a sign-in session for this site in local storage so you stay logged in. This is strictly necessary, so we don&apos;t ask for consent.</li>
+          <li><strong>Your cookie choice (always on):</strong> we remember whether you accepted or rejected analytics cookies, in local storage.</li>
+          <li><strong>Vercel Web Analytics (always on):</strong> counts page views and visits without cookies and without storing anything on your device. It records the page, referring site, country, browser and device type, and doesn&apos;t identify you.</li>
+          <li><strong>Google Analytics (only if you accept):</strong> sets cookies named <code>_ga</code> and <code>_ga_*</code>, kept for up to 2 years, to measure visits, pages viewed, how long people stay, and approximate location and device. We use it to improve the site and to share overall audience figures (never your personal details) with partners and advertisers. Google is a processor for us and may process data in the US under approved safeguards.</li>
+          <li><strong>Stripe:</strong> sets its own cookies on its checkout page to prevent fraud.</li>
+        </ul>
+        <p>We don&apos;t use advertising cookies. You can change your choice any time with the &quot;Cookie settings&quot; link at the bottom of every page; rejecting deletes the Google Analytics cookies.</p>
 
         <h2>How long we keep it</h2>
         <ul>
