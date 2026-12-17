@@ -20,7 +20,7 @@ const sections: { id: string; title: string; items: React.ReactNode[] }[] = [
       <><strong>Games per week:</strong> teams must play at least 5 fixtures a week, arranged around each team&apos;s availability. Failing to play games can lead to a points deduction.</>,
       <><strong>Points:</strong> 3 for a win, 1 for a draw, 0 for a loss.</>,
       <><strong>Match times:</strong> games are played between 8:30 PM and 11:30 PM UK time. Slots are picked on WhatsApp or Discord.</>,
-      <><strong>Relegation:</strong> the bottom teams may be relegated, depending on demand.</>,
+      <><strong>Relegation:</strong> the bottom 10% are relegated, depending on demand.</>,
     ],
   },
   {
@@ -52,6 +52,7 @@ const sections: { id: string; title: string; items: React.ReactNode[] }[] = [
       <>Semi-finals: the winner of 1v8 plays the winner of 4v5, and the winner of 2v7 plays the winner of 3v6. The losing semi-finalists play one match for 3rd place.</>,
       <>Every round before the final is best of three. No draws and no extra time: if scores are level at full time, it goes to penalties.</>,
       <>The final is best of three or first to three wins. The highest seed from the regular season chooses. No draws.</>,
+      <><strong>Conference Cup:</strong> one-off knockout matches, two-legged ties with aggregate scores before the final, and a best-of-three final with no draws. The winner enters the playoffs.</>,
       <>The winner of the final is the {superLeague.season} champion and goes on the wall of honour.</>,
     ],
   },

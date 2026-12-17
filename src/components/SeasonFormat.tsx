@@ -4,7 +4,7 @@ import { SectionHeading } from "./ui";
 
 export function CompetitionCards() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-4 sm:grid-cols-3">
       {superLeague.competitions.map((c) => (
         <Link key={c.name} href={c.href} className="group rounded-lg border border-white/10 bg-gradient-to-br from-navy-800 to-navy-900 p-5 hover:border-pink-500/60">
           <h3 className="font-display text-xl font-bold uppercase">{c.name}</h3>
