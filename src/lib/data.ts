@@ -342,3 +342,11 @@ export const superLeague = {
     "Teams that drop out before the season starts get a full refund. Teams that drop out after it starts get no refund.",
   ],
 };
+
+/** Who runs the league, shown in the terms and privacy policy. */
+export const legal = {
+  operator: "Slick and Supreme Gaming Limited",
+  email: "info@slickandsupreme.com",
+  address: "310 High Road, London N22 8JR",
+  updated: "17 December 2026",
+};

@@ -28,6 +28,8 @@ export default function Footer() {
             ["/about", "About us"],
             ["/about#contact", "Contact & support"],
             ["/eafc", "EAFC 27 hub"],
+            ["/terms", "Terms of use"],
+            ["/privacy", "Privacy policy"],
           ]}
         />
         <FooterCol

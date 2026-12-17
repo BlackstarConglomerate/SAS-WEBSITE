@@ -85,7 +85,7 @@ export default function EnterTeam() {
             Enter <strong>{team.name}</strong> in {season.competition_name} {season.name}: {pounds(season.entry_fee_pence)} entry fee plus {pounds(season.deposit_pence)} deposit.
           </p>
           <button onClick={pay} disabled={busy} className={buttonClass}>{busy ? "Opening secure checkout…" : `Pay ${pounds(season.entry_fee_pence + season.deposit_pence)} with Stripe`}</button>
-          <p className="text-xs text-white/65">Card details are entered on Stripe&apos;s own page and never reach this site.</p>
+          <p className="text-xs text-white/65">By paying you confirm you&apos;re 18 or over and agree to the <Link href="/terms" className="underline">terms</Link>, including the refund rules. Card details are entered on Stripe&apos;s own page and never reach this site.</p>
         </div>
       )}
     </div>

@@ -115,6 +115,9 @@ export default function SignUpForm() {
 
       {error && <Notice tone="error">{error}</Notice>}
 
+      <p className="text-sm text-white/70">
+        By creating an account you agree to our <Link href="/terms" className="text-pink-400 underline">terms of use</Link> and confirm you&apos;re 16 or over. See how we use your data in our <Link href="/privacy" className="text-pink-400 underline">privacy policy</Link>.
+      </p>
       <button type="submit" disabled={busy} className={`${buttonClass} w-full text-lg`}>
         {busy ? "Creating account…" : "Create account"}
       </button>
