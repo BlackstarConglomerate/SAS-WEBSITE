@@ -10,8 +10,8 @@ The website for the SAS Gaming EA SPORTS FC 27 Clubs league: league tables, fixt
 | 2 | All 10 public pages with clearly labelled sample data | Done |
 | 3 | Accounts and profiles (Supabase Auth): sign-up with gaming IDs and required team | Done |
 | 4 | Admin dashboard (`/admin`) and live data | Done |
-| 5 | Paid competitions (Stripe Checkout, deposits and refunds) | Done (test mode) |
-| 6 | Security review, contact form and inbox, accessibility checks: done. Custom domain, email sender (SMTP), Stripe live keys: at launch | In progress |
+| 5 | Paid competitions (Stripe Checkout, deposits and refunds) | Done (live since 17 Dec 2026) |
+| 6 | Security review, contact form and inbox, accessibility checks: done. Custom domain www.slickandsupreme.com, Resend SMTP, Stripe live keys: done | Done |
 
 ## What is real and what is sample data
 
