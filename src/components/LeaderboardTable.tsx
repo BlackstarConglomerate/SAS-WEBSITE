@@ -6,10 +6,12 @@ import type { LivePlayer } from "@/lib/live";
 import { TeamLabel } from "./live";
 
 const sorts = [
+  { key: "points", label: "Points" },
   { key: "goals", label: "Goals" },
   { key: "assists", label: "Assists" },
   { key: "avg_rating", label: "Rating" },
   { key: "clean_sheets", label: "Clean sheets" },
+  { key: "motm", label: "MOTM" },
 ] as const;
 
 type SortKey = (typeof sorts)[number]["key"];
@@ -17,8 +19,10 @@ type Row = LivePlayer & { image: string | null };
 
 const val = (p: Row, k: SortKey) => Number(p[k] ?? 0);
 
-export default function LeaderboardTable({ players }: { players: Row[] }) {
-  const [sort, setSort] = useState<SortKey>("goals");
+export default function LeaderboardTable({ players: all, competitions = [] }: { players: Row[]; competitions?: { name: string; players: Row[] }[] }) {
+  const [sort, setSort] = useState<SortKey>("points");
+  const [competition, setCompetition] = useState("");
+  const players = useMemo(() => (competition ? competitions.find((c) => c.name === competition)?.players ?? [] : all), [competition, competitions, all]);
   const sorted = useMemo(
     () => [...players].sort((a, b) => val(b, sort) - val(a, sort) || val(b, "avg_rating") - val(a, "avg_rating") || a.player_name.localeCompare(b.player_name)),
     [players, sort],
@@ -27,6 +31,15 @@ export default function LeaderboardTable({ players }: { players: Row[] }) {
 
   return (
     <div>
+      {competitions.length > 0 && (
+        <label className="mb-4 flex flex-wrap items-center gap-2 text-sm text-white/70">
+          Competition
+          <select value={competition} onChange={(e) => setCompetition(e.target.value)} className="rounded border border-white/15 bg-navy-950 px-3 py-2 text-white focus:border-pink-500 focus:outline-none">
+            <option value="">All competitions</option>
+            {competitions.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
+          </select>
+        </label>
+      )}
       <div role="tablist" aria-label="Rank players by" className="no-scrollbar mb-6 flex gap-2 overflow-x-auto">
         {sorts.map((s) => (
           <button
@@ -64,7 +77,7 @@ export default function LeaderboardTable({ players }: { players: Row[] }) {
       </ol>
 
       <div className="overflow-x-auto rounded-lg border border-white/10 bg-navy-900">
-        <table className="w-full min-w-[560px] text-sm">
+        <table className="w-full min-w-[720px] text-sm">
           <caption className="sr-only">Player leaderboard sorted by {sorts.find((s) => s.key === sort)?.label}</caption>
           <thead>
             <tr className="font-display border-b border-white/10 bg-navy-800 text-left text-xs uppercase tracking-wider text-white/60">

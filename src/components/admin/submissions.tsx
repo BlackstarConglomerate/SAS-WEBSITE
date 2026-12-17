@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { TeamCrest } from "@/components/forms";
+import { defaultRules, linePoints, ruleLabels, type ScoringRules, type StatLine } from "@/lib/points";
 import { publishLogo, signedUrls } from "@/lib/supabase/uploads";
-import { Msg, Panel, btn, btnDanger, confirmAction, input, niceError, sb, useAction, useData, ukDateTime } from "./kit";
+import { L, Msg, Panel, SeasonSelect, btn, btnDanger, confirmAction, input, niceError, sb, useAction, useData, ukDateTime, type Season } from "./kit";
 
 type Submission = {
   id: string;
@@ -207,6 +208,162 @@ export function LogoRequestsPanel({ onChange }: { onChange?: () => void }) {
           </li>
         ))}
       </ul>
+    </Panel>
+  );
+}
+
+type StatSub = {
+  id: string;
+  match_id: string;
+  team_id: string;
+  status: string;
+  review_note: string | null;
+  created_at: string;
+  team: { name: string } | null;
+  submitter: { display_name: string } | null;
+  match: { season_id: string; competition: string; kickoff_at: string; status: string; home_score: number | null; away_score: number | null; home: { name: string } | null; away: { name: string } | null } | null;
+  lines: (StatLine & { id: string; player_name: string })[];
+};
+
+export function PlayerStatsApprovalsPanel({ onChange }: { onChange?: () => void }) {
+  const [status, setStatus] = useState("pending");
+  const load = useCallback(
+    () =>
+      sb()
+        .from("stat_submissions")
+        .select(
+          "id, match_id, team_id, status, review_note, created_at, team:teams(name), submitter:profiles!stat_submissions_submitted_by_fkey(display_name), match:matches(season_id, competition, kickoff_at, status, home_score, away_score, home:teams!matches_home_team_id_fkey(name), away:teams!matches_away_team_id_fkey(name)), lines:stat_lines(id, player_name, motm, goals, assists, clean_sheet, possession_won, possession_lost, rating)",
+        )
+        .eq("status", status)
+        .order("created_at", { ascending: status === "pending" })
+        .limit(100),
+    [status],
+  );
+  const [rows, error, reload] = useData<StatSub[]>(load as never);
+  const loadRules = useCallback(() => sb().from("scoring_rules").select("*"), []);
+  const [rules] = useData<(ScoringRules & { season_id: string })[]>(loadRules as never);
+  const ruleFor = (seasonId?: string) => rules?.find((r) => r.season_id === seasonId) ?? defaultRules;
+  const matchIds = (rows ?? []).map((r) => r.match_id).join(",");
+  const [proofs, setProofs] = useState<Proof[]>([]);
+  useEffect(() => {
+    if (!matchIds) return;
+    sb().from("match_proofs").select("id, match_id, team_id, path").in("match_id", matchIds.split(",")).order("created_at").then(({ data }) => setProofs((data ?? []) as Proof[]));
+  }, [matchIds]);
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const act = useAction(() => {
+    reload();
+    onChange?.();
+  });
+
+  const review = async (r: StatSub, approve: boolean) => {
+    const what = `${r.team?.name}'s player stats for ${r.match?.home?.name} v ${r.match?.away?.name}`;
+    if (!(await confirmAction(approve ? `Approve ${what}? Player totals, points and the leaderboard update straight away.` : `Reject ${what}? The manager sees your note and can send them again.`))) return;
+    act.run(() => sb().rpc("review_player_stats", { p_submission: r.id, p_approve: approve, p_note: notes[r.id]?.trim() || null }), approve ? "Approved. The leaderboard is updated." : "Player stats rejected.");
+  };
+
+  return (
+    <Panel
+      title="Player stats to approve"
+      intro="Each manager sends their own players' stats for a fixture. Check them against the stat pictures, then approve to add the points."
+      actions={
+        <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} className={`${input} w-auto`}>
+          {["pending", "approved", "rejected", "replaced"].map((s) => <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>)}
+        </select>
+      }
+    >
+      <Msg msg={act.msg} />
+      {error && <Msg msg={{ tone: "error", text: error }} />}
+      {rows && rows.length === 0 && <p className="text-sm text-white/65">No {status} player stats.</p>}
+      <ul className="divide-y divide-white/5">
+        {(rows ?? []).map((r) => {
+          const m = r.match;
+          const rule = ruleFor(m?.season_id);
+          return (
+            <li key={r.id} className="space-y-3 py-4">
+              <div className="flex flex-wrap items-baseline gap-x-3">
+                <p className="font-semibold"><span className="text-pink-300">{r.team?.name}</span> in {m?.home?.name} {m?.status === "played" ? `${m.home_score} – ${m.away_score}` : "v"} {m?.away?.name}</p>
+                <p className="text-sm text-white/60">{m?.competition} · {m && ukDateTime(m.kickoff_at)} · sent by {r.submitter?.display_name ?? "the manager"} {ukDateTime(r.created_at)}</p>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[640px] text-sm">
+                  <thead>
+                    <tr className="border-b border-white/10 text-left text-xs uppercase tracking-wider text-white/60">
+                      <th className="py-1 pr-2">Player</th><th className="px-1 text-center">MOTM</th><th className="px-1 text-center">G</th><th className="px-1 text-center">A</th><th className="px-1 text-center">CS</th><th className="px-1 text-center">Won</th><th className="px-1 text-center">Lost</th><th className="px-1 text-center">Rating</th><th className="px-1 text-center">Points</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {r.lines.map((l) => (
+                      <tr key={l.id} className="border-b border-white/5">
+                        <td className="py-1 pr-2 font-semibold">{l.player_name}</td>
+                        <td className="px-1 text-center">{l.motm ? "★" : ""}</td>
+                        <td className="px-1 text-center">{l.goals}</td>
+                        <td className="px-1 text-center">{l.assists}</td>
+                        <td className="px-1 text-center">{l.clean_sheet ? "✓" : ""}</td>
+                        <td className="px-1 text-center">{l.possession_won}</td>
+                        <td className="px-1 text-center">{l.possession_lost}</td>
+                        <td className="px-1 text-center">{Number(l.rating).toFixed(1)}</td>
+                        <td className="font-display px-1 text-center font-bold text-pink-300">{linePoints(l, rule)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div>
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-white/60">{r.team?.name} stat proof</p>
+                <Thumbs bucket="stat-proofs" paths={proofs.filter((p) => p.match_id === r.match_id && p.team_id === r.team_id).map((p) => p.path)} label={r.team?.name ?? "team"} />
+              </div>
+              {r.review_note && <p className="text-sm text-white/60">Admin note: {r.review_note}</p>}
+              {r.status === "pending" && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <input aria-label="Note to the manager (optional)" placeholder="Note to the manager (optional)" value={notes[r.id] ?? ""} onChange={(e) => setNotes({ ...notes, [r.id]: e.target.value })} className={`${input} w-64`} />
+                  <button className={btn} disabled={act.busy} onClick={() => review(r, true)}>Approve stats</button>
+                  <button className={btnDanger} disabled={act.busy} onClick={() => review(r, false)}>Reject</button>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </Panel>
+  );
+}
+
+export function ScoringRulesPanel({ seasons }: { seasons: Season[] }) {
+  const [seasonId, setSeasonId] = useState((seasons.find((s) => s.is_current) ?? seasons[0])?.id ?? "");
+  const load = useCallback(() => sb().from("scoring_rules").select("*").eq("season_id", seasonId).maybeSingle(), [seasonId]);
+  const [saved, error, reload] = useData<ScoringRules & { season_id: string }>(load as never);
+  const [draft, setDraft] = useState<ScoringRules | null>(null);
+  const act = useAction(() => {
+    reload();
+    setDraft(null);
+  });
+  const current = draft ?? saved ?? defaultRules;
+  const example: StatLine = { motm: true, goals: 2, assists: 1, clean_sheet: false, possession_won: 3, possession_lost: 2, rating: 8.5 };
+
+  const save = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!draft) return;
+    act.run(() => sb().from("scoring_rules").upsert({ season_id: seasonId, ...draft }), "Points rules saved. Every player's points for this season have been recalculated.");
+  };
+
+  return (
+    <Panel title="Points rules" intro="How player points are worked out from each fixture. Changing them recalculates the whole season." actions={<SeasonSelect seasons={seasons} value={seasonId} onChange={(v) => { setSeasonId(v); setDraft(null); }} />}>
+      <Msg msg={act.msg} />
+      {error && <Msg msg={{ tone: "error", text: error }} />}
+      <form onSubmit={save} className="space-y-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+          {ruleLabels.map((r) => (
+            <L key={r.key} label={r.label}>
+              <input type="number" step={0.5} min={-50} max={50} required value={current[r.key]} onChange={(e) => setDraft({ ...current, [r.key]: Number(e.target.value) })} className={input} />
+              <span className="mt-1 block text-[11px] font-normal normal-case tracking-normal text-white/50">{r.hint}</span>
+            </L>
+          ))}
+        </div>
+        <p className="text-sm text-white/60">
+          Example: Man of the Match, 2 goals, 1 assist, 3 possessions won, 2 lost and a rating of 8.5 scores <strong className="text-pink-300">{linePoints(example, current)}</strong> points.
+        </p>
+        <button className={btn} disabled={act.busy || !draft}>Save points rules</button>
+      </form>
     </Panel>
   );
 }

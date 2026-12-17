@@ -9,12 +9,12 @@ import { InboxPanel } from "./inbox";
 import { SeasonsPanel, TeamsPanel } from "./league";
 import { AuditPanel, FixturesPanel, StatsPanel } from "./matches";
 import { PlayersPanel, RequestsPanel } from "./people";
-import { LogoRequestsPanel, ResultsPanel } from "./submissions";
+import { LogoRequestsPanel, PlayerStatsApprovalsPanel, ResultsPanel, ScoringRulesPanel } from "./submissions";
 
 const tabs = [
   { id: "overview", label: "Overview" },
   { id: "requests", label: "Team requests" },
-  { id: "results", label: "Submitted results" },
+  { id: "results", label: "Results & player stats" },
   { id: "inbox", label: "Contact inbox" },
   { id: "entries", label: "Paid entries" },
   { id: "fixtures", label: "Fixtures & results" },
@@ -65,8 +65,9 @@ function Dashboard({ myId }: { myId: string }) {
       n(sb().from("contact_messages").select("id", head).eq("status", "new")),
       n(sb().from("logo_requests").select("id", head).eq("status", "pending")),
       n(sb().from("result_submissions").select("id", head).eq("status", "pending")),
-    ]).then(([requests, players, teamCount, upcoming, played, inbox, logos, results]) =>
-      setCounts({ requests: requests + logos, players, teams: teamCount, upcoming, played, inbox, results }),
+      n(sb().from("stat_submissions").select("id", head).eq("status", "pending")),
+    ]).then(([requests, players, teamCount, upcoming, played, inbox, logos, results, stats]) =>
+      setCounts({ requests: requests + logos, players, teams: teamCount, upcoming, played, inbox, results: results + stats }),
     );
   }, []);
 
@@ -81,7 +82,7 @@ function Dashboard({ myId }: { myId: string }) {
 
   const cards: { label: string; value: number | undefined; tab: Tab; hot?: boolean }[] = [
     { label: "Team and logo requests", value: counts.requests, tab: "requests", hot: (counts.requests ?? 0) > 0 },
-    { label: "Results to approve", value: counts.results, tab: "results", hot: (counts.results ?? 0) > 0 },
+    { label: "Results and stats to approve", value: counts.results, tab: "results", hot: (counts.results ?? 0) > 0 },
     { label: "New messages", value: counts.inbox, tab: "inbox", hot: (counts.inbox ?? 0) > 0 },
     { label: "Players", value: counts.players, tab: "players" },
     { label: "Active teams", value: counts.teams, tab: "teams" },
@@ -125,7 +126,7 @@ function Dashboard({ myId }: { myId: string }) {
                 <li>After each match, open it and enter the score. The league table updates on its own.</li>
                 <li>Add or update season totals in <strong>Player stats</strong> for the leaderboards.</li>
                 <li>Approve players&apos; team requests as they come in. The first player approved into a team without a manager (or who creates a new team) becomes its manager. You can change managers in <strong>Teams</strong>.</li>
-                <li>Home managers submit scores after each match. Check their stat pictures in <strong>Submitted results</strong> and approve them.</li>
+                <li>Home managers submit scores after each match. Each manager also sends their players&apos; stats. Check them against the stat pictures in <strong>Results &amp; player stats</strong> and approve them; player points and the leaderboard update on their own.</li>
               </ol>
             </div>
           </>
@@ -136,12 +137,22 @@ function Dashboard({ myId }: { myId: string }) {
             <LogoRequestsPanel onChange={reloadTeamsAndCounts} />
           </>
         )}
-        {tab === "results" && <ResultsPanel onChange={loadCounts} />}
+        {tab === "results" && (
+          <>
+            <ResultsPanel onChange={loadCounts} />
+            <PlayerStatsApprovalsPanel onChange={loadCounts} />
+          </>
+        )}
         {tab === "players" && <PlayersPanel myId={myId} />}
         {tab === "teams" && teams && <TeamsPanel teams={teams} reload={reloadTeamsAndCounts} />}
         {tab === "league" && seasons && teams && <SeasonsPanel seasons={seasons} reload={reloadSeasons} teams={teams} />}
         {tab === "fixtures" && seasons && teams && <FixturesPanel seasons={seasons} teams={teams} />}
-        {tab === "stats" && seasons && teams && <StatsPanel seasons={seasons} teams={teams} />}
+        {tab === "stats" && seasons && teams && (
+          <>
+            <ScoringRulesPanel seasons={seasons} />
+            <StatsPanel seasons={seasons} teams={teams} />
+          </>
+        )}
         {tab === "entries" && seasons && teams && <EntriesPanel seasons={seasons} teams={teams} reloadSeasons={reloadSeasons} />}
         {tab === "inbox" && <InboxPanel onChange={loadCounts} />}
         {tab === "audit" && <AuditPanel />}

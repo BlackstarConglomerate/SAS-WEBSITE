@@ -203,13 +203,16 @@ type Stat = {
   avg_rating: number | null;
   published: boolean;
   correction_reason: string | null;
+  points: number;
+  motm: number;
+  from_matches: boolean;
 };
 
 const blankStat = { player_name: "", team_id: "", position: "", appearances: 0, goals: 0, assists: 0, clean_sheets: 0, avg_rating: "" as string | number };
 
 export function StatsPanel({ seasons, teams }: { seasons: Season[]; teams: Team[] }) {
   const [seasonId, setSeasonId] = useState((seasons.find((s) => s.is_current) ?? seasons[0])?.id ?? "");
-  const load = useCallback(() => sb().from("player_stats").select("*").eq("season_id", seasonId).order("goals", { ascending: false }), [seasonId]);
+  const load = useCallback(() => sb().from("player_stats").select("*").eq("season_id", seasonId).order("points", { ascending: false }).order("goals", { ascending: false }), [seasonId]);
   const [rows, error, reload] = useData<Stat[]>(load);
   const act = useAction(reload);
   const [form, setForm] = useState(blankStat);
@@ -269,7 +272,7 @@ export function StatsPanel({ seasons, teams }: { seasons: Season[]; teams: Team[
   return (
     <Panel
       title="Player stats"
-      intro="Season totals for the leaderboards. Use the player's gamertag as their name so it matches their profile."
+      intro="Season totals for the leaderboards. Players marked 'from fixtures' are worked out automatically from approved player stats; editing them by hand is overwritten the next time their stats are approved. Use the player's gamertag as their name so it matches their profile."
       actions={<div className="flex gap-2"><Search value={q} onChange={setQ} placeholder="Search players" /><SeasonSelect seasons={seasons} value={seasonId} onChange={setSeasonId} /></div>}
     >
       <form onSubmit={add} className="grid gap-2 rounded border border-white/10 p-3 sm:grid-cols-4 lg:grid-cols-[1.5fr_1.5fr_70px_repeat(5,70px)_auto] lg:items-end">
@@ -294,14 +297,14 @@ export function StatsPanel({ seasons, teams }: { seasons: Season[]; teams: Team[
         <table className="w-full min-w-[820px] text-sm">
           <thead>
             <tr className="border-b border-white/10 text-left text-xs uppercase tracking-wider text-white/65">
-              <th className={cell}>Player</th><th className={cell}>Team</th><th className={cell}>Pos</th><th className={cell}>Apps</th><th className={cell}>Goals</th><th className={cell}>Assists</th><th className={cell}>CS</th><th className={cell}>Rating</th><th className={cell}>Shown</th><th className={cell} />
+              <th className={cell}>Player</th><th className={cell}>Team</th><th className={cell}>Pos</th><th className={cell}>Apps</th><th className={cell}>Goals</th><th className={cell}>Assists</th><th className={cell}>CS</th><th className={cell}>Rating</th><th className={cell}>MOTM</th><th className={cell}>Points</th><th className={cell}>Shown</th><th className={cell} />
             </tr>
           </thead>
           <tbody>
             {shown.map((s) =>
               editing?.id === s.id ? (
                 <tr key={s.id} className="border-b border-pink-500/40 bg-pink-500/5">
-                  <td className={cell} colSpan={10}>
+                  <td className={cell} colSpan={12}>
                     <form onSubmit={save} className="flex flex-wrap items-end gap-2 py-1">
                       <L label="Player"><input required value={editing.player_name} onChange={(e) => setEditing({ ...editing, player_name: e.target.value })} className={`${input} w-40`} /></L>
                       <L label="Team">
@@ -324,7 +327,7 @@ export function StatsPanel({ seasons, teams }: { seasons: Season[]; teams: Team[
                 </tr>
               ) : (
                 <tr key={s.id} className="border-b border-white/5">
-                  <td className={`${cell} font-semibold`}>{s.player_name}</td>
+                  <td className={`${cell} font-semibold`}>{s.player_name}{s.from_matches && <span className="ml-1.5 rounded bg-white/10 px-1 text-[10px] font-normal uppercase text-white/60">from fixtures</span>}</td>
                   <td className={`${cell} text-white/70`}>{name(s.team_id)}</td>
                   <td className={cell}>{s.position ?? "-"}</td>
                   <td className={cell}>{s.appearances}</td>
@@ -332,6 +335,8 @@ export function StatsPanel({ seasons, teams }: { seasons: Season[]; teams: Team[
                   <td className={cell}>{s.assists}</td>
                   <td className={cell}>{s.clean_sheets}</td>
                   <td className={cell}>{s.avg_rating ?? "-"}</td>
+                  <td className={cell}>{s.motm}</td>
+                  <td className={`${cell} font-bold text-pink-300`}>{s.points}</td>
                   <td className={cell}>{s.published ? "Yes" : <span className="text-rose-300">Hidden</span>}</td>
                   <td className={`${cell} whitespace-nowrap text-right`}>
                     <button className={btnGhost} onClick={() => setEditing(s)}>Edit</button>{" "}
@@ -362,6 +367,10 @@ const tableLabels: Record<string, string> = {
   team_requests: "Team request",
   team_memberships: "Team membership",
   competition_entries: "Paid entry",
+  scoring_rules: "Points rules",
+  stat_submissions: "Player stats submission",
+  result_submissions: "Submitted result",
+  logo_requests: "Logo request",
 };
 
 const skip = new Set(["updated_at", "created_at", "id"]);

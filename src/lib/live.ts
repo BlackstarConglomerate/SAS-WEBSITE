@@ -55,6 +55,8 @@ export type LivePlayer = {
   assists: number;
   clean_sheets: number;
   avg_rating: number | null;
+  points: number;
+  motm: number;
   team: LiveTeam | null;
 };
 
@@ -99,8 +101,29 @@ export async function getPlayers(seasonId: string): Promise<LivePlayer[]> {
   const sb = await db();
   const { data } = await sb
     .from("player_stats")
-    .select(`id, player_name, position, appearances, goals, assists, clean_sheets, avg_rating, team:teams(${teamCols})`)
+    .select(`id, player_name, position, appearances, goals, assists, clean_sheets, avg_rating, points, motm, team:teams(${teamCols})`)
     .eq("season_id", seasonId)
+    .order("points", { ascending: false })
     .order("goals", { ascending: false });
   return (data ?? []) as unknown as LivePlayer[];
+}
+
+/** Totals per competition, from approved fixture stats only. */
+export async function getCompetitionPlayers(seasonId: string): Promise<Record<string, LivePlayer[]>> {
+  const sb = await db();
+  const [{ data: rows }, { data: teams }] = await Promise.all([
+    sb.from("player_competition_stats").select("competition, player_name, team_id, appearances, goals, assists, clean_sheets, motm, avg_rating, points").eq("season_id", seasonId),
+    sb.from("teams").select(teamCols),
+  ]);
+  const out: Record<string, LivePlayer[]> = {};
+  for (const r of (rows ?? []) as (Omit<LivePlayer, "id" | "team" | "position"> & { competition: string; team_id: string | null })[]) {
+    (out[r.competition] ??= []).push({
+      ...r,
+      id: `${r.competition}:${r.player_name}`,
+      position: null,
+      points: Number(r.points),
+      team: ((teams ?? []) as LiveTeam[]).find((t) => t.id === r.team_id) ?? null,
+    });
+  }
+  return out;
 }

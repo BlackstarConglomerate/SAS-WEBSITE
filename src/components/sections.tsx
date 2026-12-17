@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getCurrentSeason, getDivisions, getMatches, getPlayers } from "@/lib/live";
+import { getCompetitionPlayers, getCurrentSeason, getDivisions, getMatches, getPlayers } from "@/lib/live";
 import { playerImage } from "@/lib/data";
 import LeaderboardTable from "./LeaderboardTable";
 import { Empty, LiveMatchCard, StandingsTable, TeamLabel } from "./live";
@@ -76,9 +76,15 @@ export async function HomeMatches() {
 export async function Leaderboard() {
   const s = await getCurrentSeason();
   if (!s) return noSeason;
-  const players = await getPlayers(s.id);
+  const [players, byCompetition] = await Promise.all([getPlayers(s.id), getCompetitionPlayers(s.id)]);
   if (players.length === 0) return <Empty>Player stats appear here once the first results are in.</Empty>;
-  return <LeaderboardTable players={players.map((p) => ({ ...p, image: playerImage(p.player_name) ?? null }))} />;
+  const withImage = (list: typeof players) => list.map((p) => ({ ...p, image: playerImage(p.player_name) ?? null }));
+  return (
+    <LeaderboardTable
+      players={withImage(players)}
+      competitions={Object.entries(byCompetition).sort(([a], [b]) => a.localeCompare(b)).map(([name, list]) => ({ name, players: withImage(list) }))}
+    />
+  );
 }
 
 export async function FeaturedPlayers() {
@@ -100,7 +106,7 @@ export async function FeaturedPlayers() {
             <div className="absolute inset-x-0 bottom-0 p-3">
               <p className="truncate text-xs uppercase tracking-wider text-pink-400">{p.team?.name}</p>
               <p className="font-display text-2xl font-extrabold uppercase leading-none">{p.player_name}</p>
-              <p className="mt-1 text-xs text-white/70">{p.goals} goals · {p.assists} assists</p>
+              <p className="mt-1 text-xs text-white/70">{Number(p.points) > 0 && <>{p.points} pts · </>}{p.goals} goals · {p.assists} assists</p>
             </div>
           </Link>
         );
