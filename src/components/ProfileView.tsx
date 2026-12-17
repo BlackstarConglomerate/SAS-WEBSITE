@@ -199,7 +199,7 @@ function TeamSection({
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
-    if (!choice.teamId && !choice.teamName?.trim()) return setError("Pick a team, or type the name of one that isn't listed.");
+    if (!choice.teamId && !choice.teamName?.trim()) return setError("Pick a team, or create a new one.");
     setBusy(true);
     const { error } = await supabase().rpc("request_team", { p_team: choice.teamId, p_team_name: choice.teamName?.trim() || null, p_note: note || null });
     setBusy(false);
@@ -242,7 +242,7 @@ function TeamSection({
           <p className="text-sm text-white/60">
             {team
               ? "Transfers need admin approval. You stay on your current team until it's approved."
-              : "Choose the team you play for. An admin confirms it before it shows on your profile."}
+              : "Choose the team you play for, or create a new one. An admin confirms it before it shows on your profile."}
           </p>
           <TeamPicker value={choice} onChange={setChoice} excludeTeamId={team?.id} />
           <Field label="Note for the admin (optional)">

@@ -26,7 +26,7 @@ export default function SignUpForm() {
       return;
     }
     if (!team.teamId && !team.teamName?.trim()) {
-      setError("Pick your team, or choose \"My team isn't listed\" and type its name.");
+      setError("Pick your team, or choose \"Create a new team\" and type its name.");
       return;
     }
     const email = String(f.get("email")).trim();
@@ -95,7 +95,7 @@ export default function SignUpForm() {
 
       <fieldset className="space-y-2">
         <legend className="font-display mb-1 text-xl font-bold uppercase">Your team <span className="text-pink-400" aria-hidden>*</span></legend>
-        <p className="text-sm text-white/60">Pick the team you play for. An admin confirms it, and team changes later also need admin approval.</p>
+        <p className="text-sm text-white/60">Pick the team you play for, or create a new one. An admin confirms it, and team changes later also need admin approval.</p>
         <TeamPicker value={team} onChange={setTeam} />
       </fieldset>
 

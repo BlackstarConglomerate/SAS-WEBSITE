@@ -70,7 +70,7 @@ export function TeamPicker({ value, onChange, excludeTeamId }: { value: TeamChoi
   if (requesting) {
     return (
       <div className="space-y-3 rounded border border-white/10 bg-navy-950/50 p-4">
-        <Field label="Your team's name" hint="An admin will review your team before it's added." required>
+        <Field label="New team name" hint="Starting a new team, or yours isn't listed? Type its name. An admin approves it, then it's added and you're its first player." required>
           {(id) => (
             <input
               id={id}
@@ -117,7 +117,7 @@ export function TeamPicker({ value, onChange, excludeTeamId }: { value: TeamChoi
         tabIndex={-1}
         aria-hidden
         className="sr-only"
-        ref={(el) => el?.setCustomValidity(value.teamId ? "" : "Pick your team, or choose \"My team isn't listed\".")}
+        ref={(el) => el?.setCustomValidity(value.teamId ? "" : "Pick your team, or choose \"Create a new team\".")}
       />
       <ul id={listId} aria-label="Teams" className="max-h-56 overflow-y-auto rounded border border-white/10 bg-navy-950">
         {teams === null && !loadError && <li className="px-3 py-3 text-sm text-white/65">Loading teams…</li>}
@@ -147,9 +147,9 @@ export function TeamPicker({ value, onChange, excludeTeamId }: { value: TeamChoi
           setRequesting(true);
           onChange({ teamId: null, teamName: "" });
         }}
-        className="text-sm text-pink-400 hover:underline"
+        className="font-display rounded border border-pink-500/60 px-3 py-2 text-sm font-semibold uppercase tracking-wide text-pink-300 hover:border-pink-400 hover:text-white"
       >
-        My team isn&apos;t listed
+        + Create a new team (or mine isn&apos;t listed)
       </button>
     </div>
   );
