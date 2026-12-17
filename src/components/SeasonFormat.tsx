@@ -28,8 +28,10 @@ export function SeasonFormat({ cta = true }: { cta?: boolean }) {
           <p className="font-display mt-1 text-3xl font-extrabold text-pink-400">£{s.entryFee + s.deposit} <span className="text-base font-semibold text-white/60">per team</span></p>
           <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-white/75">
             {s.rules.map((r) => <li key={r}>{r}</li>)}
+            <li>Register by {s.registrationDeadline}. The season starts {s.startDate}.</li>
           </ul>
-          {cta && <Link href="/enter" className="font-display mt-4 inline-block rounded bg-pink-600 px-5 py-2.5 font-bold uppercase tracking-wide hover:bg-pink-700">Enter your team</Link>}
+          <Link href="/rules" className="mt-3 inline-block text-sm text-pink-400 underline">Read the full competition rules</Link>
+          {cta && <Link href="/enter" className="font-display mt-4 block w-fit rounded bg-pink-600 px-5 py-2.5 font-bold uppercase tracking-wide hover:bg-pink-700">Enter your team</Link>}
         </div>
         <div className="rounded-lg border border-white/10 bg-navy-900 p-5">
           <h3 className="font-display text-lg font-bold uppercase">Prizes</h3>

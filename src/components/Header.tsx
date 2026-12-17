@@ -13,6 +13,7 @@ export const mainNav = [
   { href: "/league-table", label: "Table" },
   { href: "/fixtures", label: "Fixtures & Results" },
   { href: "/leaderboards", label: "Leaderboards" },
+  { href: "/rules", label: "Rules" },
   { href: "/past-winners", label: "Past Winners" },
   { href: "/news", label: "News" },
   { href: "/about", label: "About & Contact" },
@@ -64,14 +65,14 @@ export default function Header() {
           </span>
         </Link>
 
-        <nav aria-label="Main" className="ml-6 hidden flex-1 lg:block">
+        <nav aria-label="Main" className="ml-4 hidden flex-1 xl:block">
           <ul className="flex items-center gap-1">
             {mainNav.slice(1).map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   aria-current={isActive(item.href) ? "page" : undefined}
-                  className={`font-display rounded px-3 py-2 text-[15px] font-semibold uppercase tracking-wide transition-colors ${
+                  className={`font-display whitespace-nowrap rounded px-2.5 py-2 text-[15px] font-semibold uppercase tracking-wide transition-colors ${
                     isActive(item.href) ? "text-pink-400" : "text-white/80 hover:text-white"
                   }`}
                 >
@@ -117,7 +118,7 @@ export default function Header() {
 
         <button
           type="button"
-          className="ml-auto rounded p-2 text-white sm:ml-1 lg:hidden"
+          className="ml-auto rounded p-2 text-white sm:ml-1 xl:hidden"
           aria-expanded={open}
           aria-controls="mobile-menu"
           onClick={() => setOpen((o) => !o)}
@@ -130,7 +131,7 @@ export default function Header() {
       </div>
 
       {open && (
-        <nav id="mobile-menu" aria-label="Mobile" className="border-t border-white/10 bg-navy-900 lg:hidden">
+        <nav id="mobile-menu" aria-label="Mobile" className="border-t border-white/10 bg-navy-900 xl:hidden">
           <ul className="mx-auto max-w-7xl px-4 py-2">
             {mainNav.map((item) => (
               <li key={item.href}>

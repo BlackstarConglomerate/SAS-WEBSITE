@@ -335,6 +335,8 @@ export const superLeague = {
   ],
   awards: ["Ballon d'Or £100", "Other season award winners share £100"],
   order: "Regular season first, then the Conference Cup, then the playoffs.",
+  registrationDeadline: "9 January 2027",
+  startDate: "11 January 2027",
   rules: [
     "Entry is per team: a £50 entry fee plus a £50 deposit, paid together (£100).",
     "One entry covers the regular season, the play-in, the Conference Cup and the playoffs.",
