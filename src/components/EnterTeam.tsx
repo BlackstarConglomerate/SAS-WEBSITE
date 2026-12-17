@@ -75,12 +75,11 @@ export default function EnterTeam() {
         <Notice tone="success">
           <strong>{team.name}</strong> is a member for {season.competition_name} {season.name}. Participation deposit: {entry.deposit_status === "held" ? "held until you complete the regular season" : entry.deposit_status}.
         </Notice>
-      ) : entry?.status === "refunded" ? (
-        <Notice><strong>{team.name}</strong>&apos;s membership for {season.name} was refunded.</Notice>
       ) : !season.entries_open ? (
         <p className="text-white/75">Memberships for {season.competition_name} {season.name} aren&apos;t open yet. Check back soon.</p>
       ) : (
         <div className="space-y-3">
+          {entry?.status === "refunded" && <Notice>An earlier payment for {team.name} was refunded, so the team isn&apos;t a member yet.</Notice>}
           <p className="text-white/80">
             Season membership for <strong>{team.name}</strong> in {season.competition_name} {season.name}: {pounds(season.entry_fee_pence)} membership fee plus {pounds(season.deposit_pence)} refundable participation deposit.
           </p>
