@@ -62,3 +62,8 @@ Optional environment variables (defaults point at the project above): `NEXT_PUBL
 5. **Legal:** add terms, privacy policy and competition rules pages before taking real money.
 
 See `docs/APP_HANDOVER.md` for connecting the mobile app.
+
+## Analytics
+
+- **Vercel Web Analytics** is on for the sas-gaming project. It is cookieless, so it runs for every visitor. See the Analytics tab in Vercel.
+- **Google Analytics 4** (account "Slick and Supreme Gaming", property "SAS Gaming website", stream "SAS website") loads only after a visitor presses Accept on the cookie banner. Its measurement ID is set in Vercel as `NEXT_PUBLIC_GA_ID`; remove that variable to switch GA and the banner off.
