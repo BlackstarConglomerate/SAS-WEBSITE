@@ -124,7 +124,7 @@ function Dashboard({ myId }: { myId: string }) {
                 <li>In <strong>Fixtures &amp; results</strong>, add the fixtures. They show on the site straight away.</li>
                 <li>After each match, open it and enter the score. The league table updates on its own.</li>
                 <li>Add or update season totals in <strong>Player stats</strong> for the leaderboards.</li>
-                <li>Approve players&apos; team requests as they come in. A player who creates a new team becomes its manager; you can change managers in <strong>Teams</strong>.</li>
+                <li>Approve players&apos; team requests as they come in. The first player approved into a team without a manager (or who creates a new team) becomes its manager. You can change managers in <strong>Teams</strong>.</li>
                 <li>Home managers submit scores after each match. Check their stat pictures in <strong>Submitted results</strong> and approve them.</li>
               </ol>
             </div>

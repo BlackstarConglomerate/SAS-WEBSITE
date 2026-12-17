@@ -42,7 +42,9 @@ export function RequestsPanel({ onChange }: { onChange?: () => void }) {
   const review = async (r: Request, approve: boolean) => {
     const target = r.team?.name ?? `new team "${r.requested_team_name}"`;
     const who = r.profile?.display_name ?? "this player";
-    const creates = approve && r.requested_team_name ? ` This creates the team${r.logo_path ? " with the logo shown" : ""} and makes ${who} its manager.` : "";
+    const creates = !approve ? "" : r.requested_team_name
+      ? ` This creates the team${r.logo_path ? " with the logo shown" : ""} and makes ${who} its manager.`
+      : ` If ${target} has no manager yet, ${who} becomes its manager.`;
     if (!(await confirmAction(approve ? `Approve ${who} joining ${target}?${creates}` : `Reject ${who}'s request for ${target}?`))) return;
     act.run(async () => {
       let logoUrl: string | null = null;
