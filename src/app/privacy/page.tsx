@@ -61,9 +61,10 @@ export default function PrivacyPage() {
           <li><strong>Your cookie choice (always on):</strong> we remember whether you accepted or rejected analytics cookies, in local storage.</li>
           <li><strong>Vercel Web Analytics (always on):</strong> counts page views and visits without cookies and without storing anything on your device. It records the page, referring site, country, browser and device type, and doesn&apos;t identify you.</li>
           <li><strong>Google Analytics (only if you accept):</strong> sets cookies named <code>_ga</code> and <code>_ga_*</code>, kept for up to 2 years, to measure visits, pages viewed, how long people stay, and approximate location and device. We use it to improve the site and to share overall audience figures (never your personal details) with partners and advertisers. Google is a processor for us and may process data in the US under approved safeguards.</li>
+          <li><strong>Google signals (part of Google Analytics, only if you accept):</strong> if you are signed in to a Google account and have turned on ad personalisation, Google may link your visit to that account to give us anonymous age, gender and interest groups for our visitors as a whole. We never see who you are. You can control this in <a href="https://myadcenter.google.com" rel="noopener">Google&apos;s My Ad Center</a>, or block Google Analytics with <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google&apos;s opt-out add-on</a>.</li>
           <li><strong>Stripe:</strong> sets its own cookies on its checkout page to prevent fraud.</li>
         </ul>
-        <p>We don&apos;t use advertising cookies. You can change your choice any time with the &quot;Cookie settings&quot; link at the bottom of every page; rejecting deletes the Google Analytics cookies.</p>
+        <p>We don&apos;t show ads or use advertising cookies on this site. You can change your choice any time with the &quot;Cookie settings&quot; link at the bottom of every page; rejecting deletes the Google Analytics cookies.</p>
 
         <h2>How long we keep it</h2>
         <ul>
