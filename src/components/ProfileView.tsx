@@ -5,8 +5,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { cleanHandle, cleanText, friendlyError, handleRules, type DbTeam, type Profile, type TeamRequest } from "@/lib/supabase/account";
 import { supabase } from "@/lib/supabase/client";
+import { signedUrls, uploadImage } from "@/lib/supabase/uploads";
 import { useAuth } from "@/lib/supabase/useAuth";
-import { Field, Notice, TeamCrest, TeamPicker, buttonClass, inputClass, type TeamChoice } from "./forms";
+import { Field, LogoPicker, Notice, TeamCrest, TeamPicker, buttonClass, inputClass, type TeamChoice } from "./forms";
+import ManagerTools from "./ManagerTools";
 
 type Loaded = { profile: Profile; team: DbTeam | null; request: (TeamRequest & { team: DbTeam | null }) | null };
 
@@ -112,8 +114,10 @@ export default function ProfileView() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <DetailsForm profile={profile} onSaved={reload} />
-        <TeamSection team={team} pending={pending} rejected={rejected} onChanged={reload} />
+        <TeamSection userId={user.id} team={team} pending={pending} rejected={rejected} onChanged={reload} />
       </div>
+
+      <ManagerTools userId={user.id} />
     </div>
   );
 }
@@ -181,11 +185,13 @@ function DetailsForm({ profile, onSaved }: { profile: Profile; onSaved: () => vo
 }
 
 function TeamSection({
+  userId,
   team,
   pending,
   rejected,
   onChanged,
 }: {
+  userId: string;
   team: DbTeam | null;
   pending: (TeamRequest & { team: DbTeam | null }) | null;
   rejected: (TeamRequest & { team: DbTeam | null }) | null;
@@ -195,17 +201,28 @@ function TeamSection({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [logo, setLogo] = useState<File | null>(null);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     if (!choice.teamId && !choice.teamName?.trim()) return setError("Pick a team, or create a new one.");
     setBusy(true);
-    const { error } = await supabase().rpc("request_team", { p_team: choice.teamId, p_team_name: choice.teamName?.trim() || null, p_note: note || null });
+    let logoPath: string | null = null;
+    if (choice.teamName !== null && logo) {
+      try {
+        logoPath = await uploadImage("logo-submissions", logo, userId);
+      } catch (e) {
+        setBusy(false);
+        return setError(`The logo couldn't be uploaded: ${(e as Error).message}`);
+      }
+    }
+    const { error } = await supabase().rpc("request_team", { p_team: choice.teamId, p_team_name: choice.teamName?.trim() || null, p_note: note || null, p_logo_path: logoPath });
     setBusy(false);
     if (error) return setError(friendlyError(error.message));
     setChoice({ teamId: null, teamName: null });
     setNote("");
+    setLogo(null);
     onChanged();
   }
 
@@ -229,6 +246,7 @@ function TeamSection({
             You asked to {pending.kind === "transfer" ? "transfer to" : "join"} <strong>{requestedName}</strong>
             {pending.requested_team_name && " (a new team)"}. An admin will review it.
           </Notice>
+          {pending.requested_team_name && <PendingLogo userId={userId} path={pending.logo_path} onChanged={onChanged} />}
           <button type="button" onClick={withdraw} disabled={busy} className="text-sm text-pink-400 hover:underline">Withdraw this request</button>
         </div>
       ) : (
@@ -244,7 +262,7 @@ function TeamSection({
               ? "Transfers need admin approval. You stay on your current team until it's approved."
               : "Choose the team you play for, or create a new one. An admin confirms it before it shows on your profile."}
           </p>
-          <TeamPicker value={choice} onChange={setChoice} excludeTeamId={team?.id} />
+          <TeamPicker value={choice} onChange={setChoice} excludeTeamId={team?.id} newTeamExtra={<LogoPicker file={logo} onChange={setLogo} />} />
           <Field label="Note for the admin (optional)">
             {(id) => <textarea id={id} rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} className={inputClass} />}
           </Field>
@@ -253,6 +271,50 @@ function TeamSection({
         </form>
       )}
     </section>
+  );
+}
+
+/** Shows the logo on a pending new-team request, and lets the player add or change it. */
+function PendingLogo({ userId, path, onChanged }: { userId: string; path: string | null; onChanged: () => void }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (path) signedUrls("logo-submissions", [path]).then((m) => setUrl(m[path] ?? null), () => setUrl(null));
+  }, [path]);
+
+  async function save() {
+    if (!file) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const newPath = await uploadImage("logo-submissions", file, userId);
+      const { error } = await supabase().rpc("set_team_request_logo", { p_logo_path: newPath });
+      if (error) throw new Error(friendlyError(error.message));
+      setFile(null);
+      onChanged();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-3 rounded border border-white/10 bg-navy-950/50 p-4">
+      {path && url && !file && (
+        <div className="flex items-center gap-3 text-sm text-white/70">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={url} alt="Your team logo" className="h-12 w-12 rounded-full bg-black object-cover" />
+          Your logo will be reviewed with the team name.
+        </div>
+      )}
+      <LogoPicker file={file} onChange={setFile} label={path ? "Change the logo" : "Add a team logo"} />
+      {error && <Notice tone="error">{error}</Notice>}
+      {file && <button type="button" onClick={save} disabled={busy} className={buttonClass}>{busy ? "Uploading…" : "Save logo"}</button>}
+    </div>
   );
 }
 

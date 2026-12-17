@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useId, useMemo, useState } from "react";
 import { fetchTeams, type DbTeam } from "@/lib/supabase/account";
+import { acceptImages } from "@/lib/supabase/uploads";
 
 export const inputClass =
   "w-full rounded border border-white/15 bg-navy-950 px-3 py-2.5 text-white placeholder:text-white/55 focus:border-pink-500 focus:outline-none disabled:opacity-60";
@@ -51,7 +52,7 @@ export function TeamCrest({ team, size = 24 }: { team: Pick<DbTeam, "name" | "lo
 export type TeamChoice = { teamId: string | null; teamName: string | null };
 
 /** Searchable team picker with a "my team isn't listed" request path. */
-export function TeamPicker({ value, onChange, excludeTeamId }: { value: TeamChoice; onChange: (v: TeamChoice) => void; excludeTeamId?: string | null }) {
+export function TeamPicker({ value, onChange, excludeTeamId, newTeamExtra }: { value: TeamChoice; onChange: (v: TeamChoice) => void; excludeTeamId?: string | null; newTeamExtra?: React.ReactNode }) {
   const [teams, setTeams] = useState<DbTeam[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [query, setQuery] = useState("");
@@ -84,6 +85,7 @@ export function TeamPicker({ value, onChange, excludeTeamId }: { value: TeamChoi
             />
           )}
         </Field>
+        {newTeamExtra}
         <button
           type="button"
           onClick={() => {
@@ -152,5 +154,29 @@ export function TeamPicker({ value, onChange, excludeTeamId }: { value: TeamChoi
         + Create a new team (or mine isn&apos;t listed)
       </button>
     </div>
+  );
+}
+
+/** Picks a team logo and previews it as the round crest it will appear as. */
+export function LogoPicker({ file, onChange, label = "Team logo (optional)" }: { file: File | null; onChange: (f: File | null) => void; label?: string }) {
+  const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+  useEffect(() => () => {
+    if (preview) URL.revokeObjectURL(preview);
+  }, [preview]);
+  return (
+    <Field label={label} hint="A square PNG, JPG or WebP works best. It shows as a circle. An admin approves it along with the team name.">
+      {(id) => (
+        <div className="flex items-center gap-3">
+          {preview ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={preview} alt="Logo preview" className="h-14 w-14 shrink-0 rounded-full bg-black object-cover" />
+          ) : (
+            <span aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-dashed border-white/25 text-xs text-white/50">Logo</span>
+          )}
+          <input id={id} type="file" accept={acceptImages} onChange={(e) => onChange(e.target.files?.[0] ?? null)} className="block w-full text-sm text-white/70 file:mr-3 file:rounded file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-white/20" />
+          {file && <button type="button" onClick={() => onChange(null)} className="shrink-0 text-sm text-pink-400 hover:underline">Remove</button>}
+        </div>
+      )}
+    </Field>
   );
 }

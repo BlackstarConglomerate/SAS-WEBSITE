@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { Msg, Panel, Search, btn, btnDanger, btnGhost, confirmAction, input, matches, sb, useAction, useData, ukDateTime } from "./kit";
+import { publishLogo } from "@/lib/supabase/uploads";
+import { Msg, Panel, Search, btn, btnDanger, btnGhost, confirmAction, input, matches, niceError, sb, useAction, useData, ukDateTime } from "./kit";
+import { Thumbs } from "./submissions";
 
 type Request = {
   id: string;
@@ -12,6 +14,7 @@ type Request = {
   status: string;
   note: string | null;
   review_note: string | null;
+  logo_path: string | null;
   created_at: string;
   team: { name: string } | null;
   profile: { first_name: string; surname: string; display_name: string } | null;
@@ -24,7 +27,7 @@ export function RequestsPanel({ onChange }: { onChange?: () => void }) {
     () =>
       sb()
         .from("team_requests")
-        .select("id, user_id, team_id, requested_team_name, kind, status, note, review_note, created_at, team:teams(name), profile:profiles!team_requests_user_id_fkey(first_name, surname, display_name)")
+        .select("id, user_id, team_id, requested_team_name, kind, status, note, review_note, logo_path, created_at, team:teams(name), profile:profiles!team_requests_user_id_fkey(first_name, surname, display_name)")
         .eq("status", status)
         .order("created_at", { ascending: status === "pending" }),
     [status],
@@ -39,8 +42,19 @@ export function RequestsPanel({ onChange }: { onChange?: () => void }) {
   const review = async (r: Request, approve: boolean) => {
     const target = r.team?.name ?? `new team "${r.requested_team_name}"`;
     const who = r.profile?.display_name ?? "this player";
-    if (!(await confirmAction(approve ? `Approve ${who} joining ${target}?${r.requested_team_name ? " This creates the team." : ""}` : `Reject ${who}'s request for ${target}?`))) return;
-    act.run(() => sb().rpc("review_team_request", { p_request: r.id, p_approve: approve, p_note: notes[r.id]?.trim() || null }), approve ? `Approved: ${who} is now in ${target}.` : `Rejected ${who}'s request.`);
+    const creates = approve && r.requested_team_name ? ` This creates the team${r.logo_path ? " with the logo shown" : ""} and makes ${who} its manager.` : "";
+    if (!(await confirmAction(approve ? `Approve ${who} joining ${target}?${creates}` : `Reject ${who}'s request for ${target}?`))) return;
+    act.run(async () => {
+      let logoUrl: string | null = null;
+      if (approve && r.requested_team_name && r.logo_path) {
+        try {
+          logoUrl = await publishLogo(r.logo_path);
+        } catch (e) {
+          return { error: { message: `The logo couldn't be published: ${niceError((e as Error).message)}` } };
+        }
+      }
+      return sb().rpc("review_team_request", { p_request: r.id, p_approve: approve, p_note: notes[r.id]?.trim() || null, p_logo_url: logoUrl });
+    }, approve ? `Approved: ${who} is now in ${target}.` : `Rejected ${who}'s request.`);
   };
 
   const shown = (rows ?? []).filter((r) => matches(q, r.profile?.display_name, r.profile?.first_name, r.profile?.surname, r.team?.name, r.requested_team_name));
@@ -75,6 +89,11 @@ export function RequestsPanel({ onChange }: { onChange?: () => void }) {
                 <span className="text-white/60"> · {ukDateTime(r.created_at)}</span>
               </p>
               {r.note && <p className="mt-1 text-sm text-white/55">“{r.note}”</p>}
+              {r.requested_team_name && r.status === "pending" && (
+                <div className="mt-2 flex items-center gap-3 text-sm text-white/60">
+                  {r.logo_path ? <><Thumbs bucket="logo-submissions" paths={[r.logo_path]} label="team logo" /> Logo sent with the request. Reject the request if the name or logo isn&apos;t suitable.</> : "No logo sent. You can add one later in Teams."}
+                </div>
+              )}
               {r.review_note && <p className="mt-1 text-sm text-white/55">Admin note: {r.review_note}</p>}
             </div>
             {r.status === "pending" && (

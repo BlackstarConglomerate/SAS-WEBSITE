@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  images: {
+    // Approved team logos live in the public Supabase Storage bucket.
+    remotePatterns: [new URL("https://idzesrzrpddwmhmaenjq.supabase.co/storage/v1/object/public/team-logos/**")],
+  },
   async headers() {
     return [
       {

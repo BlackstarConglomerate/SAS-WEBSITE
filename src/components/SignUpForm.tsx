@@ -96,7 +96,7 @@ export default function SignUpForm() {
       <fieldset className="space-y-2">
         <legend className="font-display mb-1 text-xl font-bold uppercase">Your team <span className="text-pink-400" aria-hidden>*</span></legend>
         <p className="text-sm text-white/60">Pick the team you play for, or create a new one. An admin confirms it, and team changes later also need admin approval.</p>
-        <TeamPicker value={team} onChange={setTeam} />
+        <TeamPicker value={team} onChange={setTeam} newTeamExtra={<p className="text-xs text-white/65">You can add your team logo from your profile once your account is set up.</p>} />
       </fieldset>
 
       <fieldset className="space-y-4">

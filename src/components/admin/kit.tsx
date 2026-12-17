@@ -14,7 +14,7 @@ export const btnGhost =
 export const btnDanger =
   "font-display inline-flex items-center justify-center rounded border border-rose-400/40 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-rose-300 hover:bg-rose-400/10 disabled:opacity-50";
 
-export type Team = { id: string; name: string; short_name: string | null; logo_url: string | null; status: string; slug: string };
+export type Team = { id: string; name: string; short_name: string | null; logo_url: string | null; status: string; slug: string; manager_id: string | null };
 export type Season = { id: string; name: string; game: string; is_current: boolean; points_win: number; points_draw: number; points_loss: number };
 export type Division = { id: string; season_id: string; name: string; sort_order: number; playoff_places: number };
 
@@ -162,7 +162,7 @@ export function TeamSelect({ teams, value, onChange, label, exclude }: { teams: 
 }
 
 export function useTeams() {
-  const load = useCallback(() => sb().from("teams").select("id, name, short_name, logo_url, status, slug").order("name"), []);
+  const load = useCallback(() => sb().from("teams").select("id, name, short_name, logo_url, status, slug, manager_id").order("name"), []);
   return useData<Team[]>(load);
 }
 

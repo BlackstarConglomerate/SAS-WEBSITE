@@ -9,7 +9,12 @@ import {
 
 const slugify = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+type PlayerLite = { id: string; display_name: string; team_id: string | null };
+
 export function TeamsPanel({ teams, reload }: { teams: Team[]; reload: () => void }) {
+  const loadPlayers = useCallback(() => sb().rpc("admin_players"), []);
+  const [players] = useData<PlayerLite[]>(loadPlayers as never);
+  const playerName = (id: string | null) => (id ? players?.find((p) => p.id === id)?.display_name ?? "Unknown player" : null);
   const [q, setQ] = useState("");
   const [show, setShow] = useState<"active" | "archived" | "all">("active");
   const [form, setForm] = useState({ name: "", short_name: "", logo_url: "" });
@@ -30,7 +35,7 @@ export function TeamsPanel({ teams, reload }: { teams: Team[]; reload: () => voi
     e.preventDefault();
     if (!editing) return;
     const ok = await act.run(
-      () => sb().from("teams").update({ name: editing.name.trim(), short_name: editing.short_name?.trim().toUpperCase() || null, logo_url: editing.logo_url?.trim() || null }).eq("id", editing.id),
+      () => sb().from("teams").update({ name: editing.name.trim(), short_name: editing.short_name?.trim().toUpperCase() || null, logo_url: editing.logo_url?.trim() || null, manager_id: editing.manager_id || null }).eq("id", editing.id),
       `Saved ${editing.name}.`,
     );
     if (ok) setEditing(null);
@@ -46,7 +51,7 @@ export function TeamsPanel({ teams, reload }: { teams: Team[]; reload: () => voi
   return (
     <Panel
       title="Teams"
-      intro="Teams players can pick when they sign up. Archive a team instead of deleting it so its history stays."
+      intro="Teams players can pick when they sign up. Each team's manager can submit home results, upload stat proof and ask for a new logo. Archive a team instead of deleting it so its history stays."
       actions={
         <div className="flex flex-wrap gap-2">
           <Search value={q} onChange={setQ} placeholder="Search teams" />
@@ -69,10 +74,18 @@ export function TeamsPanel({ teams, reload }: { teams: Team[]; reload: () => voi
         {shown.map((t) =>
           editing?.id === t.id ? (
             <li key={t.id} className="rounded border border-pink-500/50 p-3 sm:col-span-2 xl:col-span-3">
-              <form onSubmit={save} className="grid gap-3 sm:grid-cols-[2fr_1fr_2fr_auto_auto] sm:items-end">
+              <form onSubmit={save} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_2fr_2fr_auto_auto] lg:items-end">
                 <L label="Name"><input required value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} className={input} /></L>
                 <L label="Short name"><input value={editing.short_name ?? ""} onChange={(e) => setEditing({ ...editing, short_name: e.target.value })} className={input} maxLength={5} /></L>
                 <L label="Badge image link"><input value={editing.logo_url ?? ""} onChange={(e) => setEditing({ ...editing, logo_url: e.target.value })} className={input} /></L>
+                <L label="Manager">
+                  <select value={editing.manager_id ?? ""} onChange={(e) => setEditing({ ...editing, manager_id: e.target.value || null })} className={input}>
+                    <option value="">No manager</option>
+                    {[...(players ?? [])]
+                      .sort((a, b) => Number(b.team_id === editing.id) - Number(a.team_id === editing.id) || a.display_name.localeCompare(b.display_name))
+                      .map((p) => <option key={p.id} value={p.id}>{p.display_name}{p.team_id === editing.id ? " (in this team)" : ""}</option>)}
+                  </select>
+                </L>
                 <button className={btn} disabled={act.busy}>Save</button>
                 <button type="button" className={btnGhost} onClick={() => setEditing(null)}>Cancel</button>
               </form>
@@ -80,7 +93,10 @@ export function TeamsPanel({ teams, reload }: { teams: Team[]; reload: () => voi
           ) : (
             <li key={t.id} className={`flex items-center gap-3 rounded border border-white/10 p-2.5 ${t.status === "archived" ? "opacity-60" : ""}`}>
               <TeamCrest team={t} size={30} />
-              <span className="min-w-0 flex-1 truncate font-semibold">{t.name}{t.status === "archived" && <span className="ml-2 text-xs uppercase text-white/65">archived</span>}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold">{t.name}{t.status === "archived" && <span className="ml-2 text-xs uppercase text-white/65">archived</span>}</span>
+                <span className="block truncate text-xs text-white/55">{t.manager_id ? `Manager: ${playerName(t.manager_id)}` : "No manager"}</span>
+              </span>
               <button className={btnGhost} onClick={() => setEditing(t)}>Edit</button>
               {t.status === "active" ? (
                 <button className={btnDanger} disabled={act.busy} onClick={() => setStatus(t, "archived")}>Archive</button>

@@ -25,6 +25,7 @@ export type TeamRequest = {
   kind: "join" | "transfer";
   status: "pending" | "approved" | "rejected" | "withdrawn";
   review_note: string | null;
+  logo_path: string | null;
   created_at: string;
 };
 

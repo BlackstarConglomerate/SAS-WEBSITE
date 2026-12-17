@@ -9,10 +9,12 @@ import { InboxPanel } from "./inbox";
 import { SeasonsPanel, TeamsPanel } from "./league";
 import { AuditPanel, FixturesPanel, StatsPanel } from "./matches";
 import { PlayersPanel, RequestsPanel } from "./people";
+import { LogoRequestsPanel, ResultsPanel } from "./submissions";
 
 const tabs = [
   { id: "overview", label: "Overview" },
   { id: "requests", label: "Team requests" },
+  { id: "results", label: "Submitted results" },
   { id: "inbox", label: "Contact inbox" },
   { id: "entries", label: "Paid entries" },
   { id: "fixtures", label: "Fixtures & results" },
@@ -61,7 +63,11 @@ function Dashboard({ myId }: { myId: string }) {
       n(sb().from("matches").select("id", head).eq("status", "scheduled")),
       n(sb().from("matches").select("id", head).eq("status", "played")),
       n(sb().from("contact_messages").select("id", head).eq("status", "new")),
-    ]).then(([requests, players, teamCount, upcoming, played, inbox]) => setCounts({ requests, players, teams: teamCount, upcoming, played, inbox }));
+      n(sb().from("logo_requests").select("id", head).eq("status", "pending")),
+      n(sb().from("result_submissions").select("id", head).eq("status", "pending")),
+    ]).then(([requests, players, teamCount, upcoming, played, inbox, logos, results]) =>
+      setCounts({ requests: requests + logos, players, teams: teamCount, upcoming, played, inbox, results }),
+    );
   }, []);
 
   useEffect(() => {
@@ -74,7 +80,8 @@ function Dashboard({ myId }: { myId: string }) {
   };
 
   const cards: { label: string; value: number | undefined; tab: Tab; hot?: boolean }[] = [
-    { label: "Pending team requests", value: counts.requests, tab: "requests", hot: (counts.requests ?? 0) > 0 },
+    { label: "Team and logo requests", value: counts.requests, tab: "requests", hot: (counts.requests ?? 0) > 0 },
+    { label: "Results to approve", value: counts.results, tab: "results", hot: (counts.results ?? 0) > 0 },
     { label: "New messages", value: counts.inbox, tab: "inbox", hot: (counts.inbox ?? 0) > 0 },
     { label: "Players", value: counts.players, tab: "players" },
     { label: "Active teams", value: counts.teams, tab: "teams" },
@@ -94,7 +101,7 @@ function Dashboard({ myId }: { myId: string }) {
             className={`font-display shrink-0 rounded px-3 py-2 text-left text-sm font-semibold uppercase tracking-wide ${tab === t.id ? "bg-pink-600 text-white" : "text-white/70 hover:bg-white/5 hover:text-white"}`}
           >
             {t.label}
-            {(t.id === "requests" || t.id === "inbox") && (counts[t.id] ?? 0) > 0 && <span className="ml-2 rounded-full bg-white px-1.5 text-xs text-navy-950">{counts[t.id]}</span>}
+            {(t.id === "requests" || t.id === "inbox" || t.id === "results") && (counts[t.id] ?? 0) > 0 && <span className="ml-2 rounded-full bg-white px-1.5 text-xs text-navy-950">{counts[t.id]}</span>}
           </button>
         ))}
       </nav>
@@ -102,7 +109,7 @@ function Dashboard({ myId }: { myId: string }) {
         {(teamsError || seasonsError) && <Msg msg={{ tone: "error", text: teamsError ?? seasonsError ?? "" }} />}
         {tab === "overview" && (
           <>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
               {cards.map((c) => (
                 <button key={c.label} onClick={() => setTab(c.tab)} className={`rounded-lg border bg-navy-900 p-4 text-left hover:border-pink-500/60 ${c.hot ? "border-pink-500" : "border-white/10"}`}>
                   <p className="font-display text-4xl font-extrabold">{c.value ?? "…"}</p>
@@ -117,12 +124,19 @@ function Dashboard({ myId }: { myId: string }) {
                 <li>In <strong>Fixtures &amp; results</strong>, add the fixtures. They show on the site straight away.</li>
                 <li>After each match, open it and enter the score. The league table updates on its own.</li>
                 <li>Add or update season totals in <strong>Player stats</strong> for the leaderboards.</li>
-                <li>Approve players&apos; team requests as they come in.</li>
+                <li>Approve players&apos; team requests as they come in. A player who creates a new team becomes its manager; you can change managers in <strong>Teams</strong>.</li>
+                <li>Home managers submit scores after each match. Check their stat pictures in <strong>Submitted results</strong> and approve them.</li>
               </ol>
             </div>
           </>
         )}
-        {tab === "requests" && <RequestsPanel onChange={loadCounts} />}
+        {tab === "requests" && (
+          <>
+            <RequestsPanel onChange={reloadTeamsAndCounts} />
+            <LogoRequestsPanel onChange={reloadTeamsAndCounts} />
+          </>
+        )}
+        {tab === "results" && <ResultsPanel onChange={loadCounts} />}
         {tab === "players" && <PlayersPanel myId={myId} />}
         {tab === "teams" && teams && <TeamsPanel teams={teams} reload={reloadTeamsAndCounts} />}
         {tab === "league" && seasons && teams && <SeasonsPanel seasons={seasons} reload={reloadSeasons} teams={teams} />}
