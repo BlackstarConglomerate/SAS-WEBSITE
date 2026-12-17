@@ -18,7 +18,7 @@ export default function TermsPage() {
         <h2>1. Who can use the site</h2>
         <ul>
           <li>You must be at least 16 to create an account.</li>
-          <li>You must be at least 18 to enter a paid competition or receive a cash prize.</li>
+          <li>You must be at least 18 to pay for a team membership or receive a cash prize.</li>
           <li>One account per person. Your account is for you alone; don&apos;t share your sign-in.</li>
         </ul>
 
@@ -42,23 +42,23 @@ export default function TermsPage() {
           <li>Competitions are decided by skill. There is no element of chance in who wins.</li>
         </ul>
 
-        <h2>5. Paid entry, deposits and refunds</h2>
+        <h2>5. Membership, deposits and refunds</h2>
         <ul>
-          <li>Paid competitions are entered per team. For SAS Super League Season 6 a team pays a £50 entry fee and a £50 completion deposit (£100 in total). Prices for later seasons are shown on the site before you pay.</li>
+          <li>Membership is per team. For SAS Super League Season 6 a team pays a £50 season membership fee and a £50 refundable participation deposit (£100 in total). Membership gives the team access to the SAS community: organised fixtures, player rankings and stats, community events and admin support. Prices for later seasons are shown on the site before you pay.</li>
           <li>Payments are taken by Stripe. Card details go straight to Stripe and never reach our site.</li>
-          <li><strong>Dropping out before the season starts:</strong> we refund the entry fee and the deposit in full.</li>
-          <li><strong>Dropping out after the season starts:</strong> no refund of the entry fee or the deposit.</li>
-          <li><strong>Deposit:</strong> refunded once your team completes all of its regular season games. If your team does not complete all of its regular season games, the deposit is kept.</li>
+          <li><strong>Dropping out before the season starts:</strong> we refund the membership fee and the deposit in full.</li>
+          <li><strong>Dropping out after the season starts:</strong> no refund of the membership fee or the deposit.</li>
+          <li><strong>Participation deposit:</strong> refunded once your team completes all of its regular season fixtures and follows the community rules. If your team does not complete all of its regular season games, the deposit is kept.</li>
           <li>Refunds go back to the card used to pay. They usually arrive within 5 to 10 working days.</li>
           <li>If a team is removed for breaking the rules, it is treated as dropping out after the season starts.</li>
         </ul>
 
         <h2>6. Prizes</h2>
         <ul>
-          <li>Prizes for each competition are listed on the site before entries open.</li>
+          <li>Prizes for each competition are listed on the site before memberships open. Prizes are funded by SAS Gaming and its sponsors, separately from membership fees.</li>
           <li>Prizes are paid to the team captain or the player named by the team, by bank transfer within 30 days of the competition ending, once any dispute is settled.</li>
           <li>We may withhold a prize while we investigate cheating, a breach of the rules or a payment dispute.</li>
-          <li>If too few teams enter, we may change or cancel a competition. If we cancel a paid competition before it starts, every team gets a full refund.</li>
+          <li>If too few teams enter, we may change or cancel a competition. If we cancel a season before it starts, every member team gets a full refund.</li>
         </ul>
 
         <h2>7. Behaviour</h2>

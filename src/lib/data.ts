@@ -320,7 +320,7 @@ export const playerImages: Record<string, string> = {
 
 export const playerImage = (name: string) => playerImages[name.trim().toLowerCase()];
 
-/** SAS Super League Season 6 format, entry and prizes, as set by the league. */
+/** SAS Super League Season 6 format, team membership and prizes, as set by the league. */
 export const superLeague = {
   name: "SAS Super League",
   season: "Season 6",
@@ -336,11 +336,19 @@ export const superLeague = {
   registrationDeadline: "9 January 2027",
   startDate: "11 January 2027",
   rules: [
-    "Entry is per team: a £50 entry fee plus a £50 deposit, paid together (£100).",
-    "One entry covers the regular season, the Conference Cup and the playoffs.",
-    "The £50 deposit is refunded once your team completes all its regular season games. Teams that don't complete their games lose the deposit.",
-    "Teams that drop out before the season starts get a full refund. Teams that drop out after it starts get no refund.",
+    "Membership is per team: a £50 season membership fee plus a £50 refundable participation deposit, paid together (£100).",
+    "One membership covers your team's place in the regular season, the Conference Cup and the playoffs.",
+    "The £50 participation deposit is refunded once your team completes all its regular season fixtures and follows the community rules. Teams that don't, lose the deposit.",
+    "Teams that leave before the season starts get a full refund. Teams that leave after it starts get no refund.",
   ],
+  membershipBenefits: [
+    "A place in an established EAFC Clubs gaming community",
+    "Organised, structured fixtures all season, with home and away and streamed matches",
+    "League tables, player stats, rankings and leaderboards on this website",
+    "Community events and end-of-season awards",
+    "Ongoing support from the league admins on Discord",
+  ],
+  prizeFunding: "Prizes are funded by SAS Gaming and its sponsors, separately from membership fees.",
 };
 
 /** Who runs the league, shown in the terms and privacy policy. */

@@ -6,7 +6,7 @@ import { superLeague } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Competition rules",
-  description: `${superLeague.name} ${superLeague.season} rules: format, match rules, streaming and lag, transfers, prizes and entry.`,
+  description: `${superLeague.name} ${superLeague.season} rules: format, match rules, streaming and lag, transfers, prizes and membership.`,
 };
 
 const sections: { id: string; title: string; items: React.ReactNode[] }[] = [
@@ -122,7 +122,7 @@ export default function RulesPage() {
           {[
             ["Registration deadline", s.registrationDeadline],
             ["Season starts", s.startDate],
-            ["Entry", `£${s.entryFee} fee + £${s.deposit} deposit`],
+            ["Team membership", `£${s.entryFee} + £${s.deposit} deposit`],
           ].map(([k, v]) => (
             <div key={k} className="rounded-lg border border-white/10 bg-navy-900 p-4">
               <p className="text-xs font-bold uppercase tracking-wide text-white/60">{k}</p>
@@ -132,7 +132,7 @@ export default function RulesPage() {
         </div>
 
         <nav aria-label="Sections" className="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          {[["season", "Season & prizes"], ...sections.map((x) => [x.id, x.title]), ["entry", "How to enter"]].map(([id, t]) => (
+          {[["season", "Season & prizes"], ...sections.map((x) => [x.id, x.title]), ["entry", "Membership"]].map(([id, t]) => (
             <a key={id} href={`#${id}`}>{t}</a>
           ))}
         </nav>
@@ -153,15 +153,17 @@ export default function RulesPage() {
           </section>
         ))}
 
-        <h2 id="entry">How to enter</h2>
+        <h2 id="entry">Team membership</h2>
         <ul>
           <li>Follow the Slick and Supreme Discord.</li>
           <li>Every player <Link href="/sign-up">signs up on the website</Link> and picks their team.</li>
-          <li>The manager <Link href="/enter">pays the entry</Link>: £{s.entryFee} league fee plus a £{s.deposit} deposit.</li>
+          <li>The manager <Link href="/enter">pays the team membership</Link>: £{s.entryFee} season membership fee plus a £{s.deposit} refundable participation deposit.</li>
+          <li>Membership includes: {s.membershipBenefits.join("; ").toLowerCase()}.</li>
           {s.rules.slice(2).map((r) => <li key={r}>{r}</li>)}
           <li>Register by {s.registrationDeadline}. The season starts {s.startDate}.</li>
         </ul>
-        <p>By entering you agree to these rules and our <Link href="/terms">terms of use</Link>.</p>
+        <p>{s.prizeFunding}</p>
+        <p>By becoming a member you agree to these rules and our <Link href="/terms">terms of use</Link>.</p>
       </LegalPage>
     </>
   );

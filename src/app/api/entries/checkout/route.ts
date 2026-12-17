@@ -33,11 +33,11 @@ export async function POST(req: Request) {
       line_items: [
         {
           quantity: 1,
-          price_data: { currency: "gbp", unit_amount: season.entry_fee_pence, product_data: { name: `${season.competition_name} ${season.name} entry fee`, description: `Team entry for ${team.name}. Non-refundable once the season starts.` } },
+          price_data: { currency: "gbp", unit_amount: season.entry_fee_pence, product_data: { name: `SAS Gaming ${season.name} team membership`, description: `Season membership for ${team.name}: organised fixtures, rankings, community events and admin support. Non-refundable once the season starts.` } },
         },
         {
           quantity: 1,
-          price_data: { currency: "gbp", unit_amount: season.deposit_pence, product_data: { name: "Completion deposit", description: "Refunded when your team completes all its regular season games." } },
+          price_data: { currency: "gbp", unit_amount: season.deposit_pence, product_data: { name: "Refundable participation deposit", description: "Refunded when your team completes all its regular season fixtures and follows the community rules." } },
         },
       ],
       metadata: { season_id: season.id, team_id: team.id, user_id: user.id },

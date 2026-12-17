@@ -55,7 +55,7 @@ export default function EnterTeam() {
   if (!user)
     return (
       <div className="space-y-3">
-        <p className="text-white/75">Sign in to enter your team. Any player in the team can pay the entry.</p>
+        <p className="text-white/75">Sign in to get your team&apos;s membership. Any player in the team can pay it.</p>
         <Link href="/sign-in?next=/enter" className={`${buttonClass} inline-block`}>Sign in</Link>
       </div>
     );
@@ -64,7 +64,7 @@ export default function EnterTeam() {
   const { season, team, entry } = state;
   return (
     <div className="space-y-4">
-      {flash?.get("paid") && <Notice tone="success">Payment received. Your entry shows as confirmed once Stripe tells us, usually within a few seconds. Refresh if it hasn&apos;t updated.</Notice>}
+      {flash?.get("paid") && <Notice tone="success">Payment received. Your membership shows as confirmed once Stripe tells us, usually within a few seconds. Refresh if it hasn&apos;t updated.</Notice>}
       {flash?.get("cancelled") && <Notice>Payment cancelled. Nothing was charged.</Notice>}
       {error && <Notice tone="error">{error}</Notice>}
       {!season ? (
@@ -73,19 +73,19 @@ export default function EnterTeam() {
         <p className="text-white/75">You&apos;re not in a team yet. <Link href="/profile" className="text-pink-400 underline">Pick your team on your profile</Link>, then come back here.</p>
       ) : entry?.status === "paid" ? (
         <Notice tone="success">
-          <strong>{team.name}</strong> is entered in {season.competition_name} {season.name}. Deposit: {entry.deposit_status === "held" ? "held until you complete the regular season" : entry.deposit_status}.
+          <strong>{team.name}</strong> is a member for {season.competition_name} {season.name}. Participation deposit: {entry.deposit_status === "held" ? "held until you complete the regular season" : entry.deposit_status}.
         </Notice>
       ) : entry?.status === "refunded" ? (
-        <Notice><strong>{team.name}</strong>&apos;s entry for {season.name} was refunded.</Notice>
+        <Notice><strong>{team.name}</strong>&apos;s membership for {season.name} was refunded.</Notice>
       ) : !season.entries_open ? (
-        <p className="text-white/75">Entries for {season.competition_name} {season.name} aren&apos;t open yet. Check back soon.</p>
+        <p className="text-white/75">Memberships for {season.competition_name} {season.name} aren&apos;t open yet. Check back soon.</p>
       ) : (
         <div className="space-y-3">
           <p className="text-white/80">
-            Enter <strong>{team.name}</strong> in {season.competition_name} {season.name}: {pounds(season.entry_fee_pence)} entry fee plus {pounds(season.deposit_pence)} deposit.
+            Season membership for <strong>{team.name}</strong> in {season.competition_name} {season.name}: {pounds(season.entry_fee_pence)} membership fee plus {pounds(season.deposit_pence)} refundable participation deposit.
           </p>
           <button onClick={pay} disabled={busy} className={buttonClass}>{busy ? "Opening secure checkout…" : `Pay ${pounds(season.entry_fee_pence + season.deposit_pence)} with Stripe`}</button>
-          <p className="text-xs text-white/65">By paying you confirm you&apos;re 18 or over and agree to the <Link href="/terms" className="underline">terms</Link>, including the refund rules. Card details are entered on Stripe&apos;s own page and never reach this site.</p>
+          <p className="text-xs text-white/65">By paying you confirm you&apos;re 18 or over and agree to the <Link href="/terms" className="underline">membership terms</Link>, including the deposit and refund rules. Card details are entered on Stripe&apos;s own page and never reach this site.</p>
         </div>
       )}
     </div>

@@ -84,7 +84,7 @@ export default function Home() {
 
       {/* Competitions */}
       <section className="mx-auto max-w-7xl px-4 pt-12">
-        <SectionHeading title="SAS Super League Season 6" href="/eafc#format" linkLabel="Entry and prizes" />
+        <SectionHeading title="SAS Super League Season 6" href="/eafc#format" linkLabel="Membership and prizes" />
         <CompetitionCards />
       </section>
 
