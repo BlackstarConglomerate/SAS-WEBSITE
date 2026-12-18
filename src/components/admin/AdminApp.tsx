@@ -13,11 +13,11 @@ import { LogoRequestsPanel, PlayerStatsApprovalsPanel, ResultsPanel, ScoringRule
 
 const tabs = [
   { id: "overview", label: "Overview" },
-  { id: "requests", label: "Team requests" },
-  { id: "results", label: "Results & player stats" },
-  { id: "inbox", label: "Contact inbox" },
-  { id: "entries", label: "Paid entries" },
-  { id: "fixtures", label: "Fixtures & results" },
+  { id: "requests", label: "Team requests", alert: "team or logo requests to review" },
+  { id: "results", label: "Results & player stats", alert: "results or player stats to approve" },
+  { id: "inbox", label: "Contact inbox", alert: "new messages" },
+  { id: "entries", label: "Paid entries", alert: "teams yet to pay while entries are open" },
+  { id: "fixtures", label: "Fixtures & results", alert: "past fixtures with no score entered" },
   { id: "stats", label: "Player stats" },
   { id: "league", label: "Seasons & divisions" },
   { id: "teams", label: "Teams" },
@@ -56,6 +56,17 @@ function Dashboard({ myId }: { myId: string }) {
   const loadCounts = useCallback(() => {
     const n = (p: PromiseLike<{ count: number | null }>) => Promise.resolve(p).then((r) => r.count ?? 0);
     const head = { count: "exact" as const, head: true };
+    const unpaidTeams = async () => {
+      // Only nag about payments while the current season is taking entries.
+      const { data: season } = await sb().from("seasons").select("id, entries_open").eq("is_current", true).maybeSingle();
+      if (!season?.entries_open) return 0;
+      const [{ data: active }, { data: paid }] = await Promise.all([
+        sb().from("teams").select("id").eq("status", "active"),
+        sb().from("competition_entries").select("team_id").eq("season_id", season.id).eq("status", "paid"),
+      ]);
+      const paidIds = new Set((paid ?? []).map((e) => e.team_id));
+      return (active ?? []).filter((t) => !paidIds.has(t.id)).length;
+    };
     Promise.all([
       n(sb().from("team_requests").select("id", head).eq("status", "pending")),
       n(sb().from("profiles").select("id", head)),
@@ -66,13 +77,23 @@ function Dashboard({ myId }: { myId: string }) {
       n(sb().from("logo_requests").select("id", head).eq("status", "pending")),
       n(sb().from("result_submissions").select("id", head).eq("status", "pending")),
       n(sb().from("stat_submissions").select("id", head).eq("status", "pending")),
-    ]).then(([requests, players, teamCount, upcoming, played, inbox, logos, results, stats]) =>
-      setCounts({ requests: requests + logos, players, teams: teamCount, upcoming, played, inbox, results: results + stats }),
+      // Fixtures whose kick-off has passed but still have no result.
+      n(sb().from("matches").select("id", head).eq("status", "scheduled").lt("kickoff_at", new Date().toISOString())),
+      unpaidTeams().catch(() => 0),
+    ]).then(([requests, players, teamCount, upcoming, played, inbox, logos, results, stats, overdue, unpaid]) =>
+      setCounts({ requests: requests + logos, players, teams: teamCount, upcoming, played, inbox, results: results + stats, fixtures: overdue, entries: unpaid }),
     );
   }, []);
 
   useEffect(() => {
     loadCounts();
+    // Keep the badges fresh while the dashboard is open, and when the admin comes back to the tab.
+    const timer = setInterval(loadCounts, 60_000);
+    window.addEventListener("focus", loadCounts);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", loadCounts);
+    };
   }, [loadCounts]);
 
   const reloadTeamsAndCounts = () => {
@@ -84,6 +105,7 @@ function Dashboard({ myId }: { myId: string }) {
     { label: "Team and logo requests", value: counts.requests, tab: "requests", hot: (counts.requests ?? 0) > 0 },
     { label: "Results and stats to approve", value: counts.results, tab: "results", hot: (counts.results ?? 0) > 0 },
     { label: "New messages", value: counts.inbox, tab: "inbox", hot: (counts.inbox ?? 0) > 0 },
+    { label: "Fixtures needing a score", value: counts.fixtures, tab: "fixtures", hot: (counts.fixtures ?? 0) > 0 },
     { label: "Players", value: counts.players, tab: "players" },
     { label: "Active teams", value: counts.teams, tab: "teams" },
     { label: "Upcoming fixtures", value: counts.upcoming, tab: "fixtures" },
@@ -101,8 +123,18 @@ function Dashboard({ myId }: { myId: string }) {
             aria-current={tab === t.id ? "page" : undefined}
             className={`font-display shrink-0 rounded px-3 py-2 text-left text-sm font-semibold uppercase tracking-wide ${tab === t.id ? "bg-pink-600 text-white" : "text-white/70 hover:bg-white/5 hover:text-white"}`}
           >
-            {t.label}
-            {(t.id === "requests" || t.id === "inbox" || t.id === "results") && (counts[t.id] ?? 0) > 0 && <span className="ml-2 rounded-full bg-white px-1.5 text-xs text-navy-950">{counts[t.id]}</span>}
+            <span className="flex items-center justify-between gap-2">
+              {t.label}
+              {"alert" in t && (counts[t.id] ?? 0) > 0 && (
+                <span
+                  title={t.alert}
+                  aria-label={`${counts[t.id]} ${t.alert}`}
+                  className={`min-w-5 shrink-0 rounded-full px-1.5 text-center text-xs font-bold leading-5 ${tab === t.id ? "bg-white text-pink-600" : "bg-rose-500 text-white shadow-[0_0_0_3px_rgba(244,63,94,0.25)]"}`}
+                >
+                  {(counts[t.id] ?? 0) > 99 ? "99+" : counts[t.id]}
+                </span>
+              )}
+            </span>
           </button>
         ))}
       </nav>
@@ -110,7 +142,7 @@ function Dashboard({ myId }: { myId: string }) {
         {(teamsError || seasonsError) && <Msg msg={{ tone: "error", text: teamsError ?? seasonsError ?? "" }} />}
         {tab === "overview" && (
           <>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               {cards.map((c) => (
                 <button key={c.label} onClick={() => setTab(c.tab)} className={`rounded-lg border bg-navy-900 p-4 text-left hover:border-pink-500/60 ${c.hot ? "border-pink-500" : "border-white/10"}`}>
                   <p className="font-display text-4xl font-extrabold">{c.value ?? "…"}</p>
@@ -146,14 +178,17 @@ function Dashboard({ myId }: { myId: string }) {
         {tab === "players" && <PlayersPanel myId={myId} />}
         {tab === "teams" && teams && <TeamsPanel teams={teams} reload={reloadTeamsAndCounts} />}
         {tab === "league" && seasons && teams && <SeasonsPanel seasons={seasons} reload={reloadSeasons} teams={teams} />}
-        {tab === "fixtures" && seasons && teams && <FixturesPanel seasons={seasons} teams={teams} />}
+        {tab === "fixtures" && seasons && teams && <FixturesPanel seasons={seasons} teams={teams} onChange={loadCounts} />}
         {tab === "stats" && seasons && teams && (
           <>
             <ScoringRulesPanel seasons={seasons} />
             <StatsPanel seasons={seasons} teams={teams} />
           </>
         )}
-        {tab === "entries" && seasons && teams && <EntriesPanel seasons={seasons} teams={teams} reloadSeasons={reloadSeasons} />}
+        {tab === "entries" && seasons && teams && <EntriesPanel seasons={seasons} teams={teams} reloadSeasons={() => {
+              reloadSeasons();
+              loadCounts();
+            }} />}
         {tab === "inbox" && <InboxPanel onChange={loadCounts} />}
         {tab === "audit" && <AuditPanel />}
       </div>
