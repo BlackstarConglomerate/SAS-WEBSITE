@@ -42,6 +42,13 @@ export function EntriesPanel({ seasons, teams, reloadSeasons }: { seasons: Seaso
   const paid = (rows ?? []).filter((e) => e.status === "paid");
   const collected = paid.reduce((n, e) => n + e.entry_fee_pence + e.deposit_pence - e.refunded_pence, 0);
   const held = paid.filter((e) => e.deposit_status === "held").length;
+  const paidTeams = new Set(paid.map((e) => e.team_id));
+  // Active teams with no paid entry this season. Rows are newest first, so find() gives each team's latest attempt.
+  const unpaid = teams
+    .filter((t) => t.status === "active" && !paidTeams.has(t.id) && matches(q, t.name))
+    .map((t) => ({ team: t, last: (rows ?? []).find((e) => e.team_id === t.id) }));
+  const lastAttempt = (e: Entry | undefined) =>
+    !e ? "No payment started" : e.status === "pending" ? `Checkout started ${ukDateTime(e.created_at)}` : e.status === "expired" ? `Abandoned checkout ${ukDateTime(e.created_at)}` : "Earlier payment refunded";
 
   const refund = async (e: Entry, kind: "deposit" | "full") => {
     const team = name(e.team_id);
@@ -91,6 +98,7 @@ export function EntriesPanel({ seasons, teams, reloadSeasons }: { seasons: Seaso
           <Search value={q} onChange={setQ} placeholder="Search teams" />
           <select aria-label="Show" value={show} onChange={(e) => setShow(e.target.value)} className={`${input} w-auto`}>
             <option value="paid">Paid</option>
+            <option value="unpaid">Unpaid</option>
             <option value="refunded">Refunded</option>
             <option value="pending">Checkout started</option>
             <option value="expired">Abandoned</option>
@@ -99,10 +107,11 @@ export function EntriesPanel({ seasons, teams, reloadSeasons }: { seasons: Seaso
         </div>
       }
     >
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
         {[
           ["Teams entered", String(paid.length)],
           ["Collected (after refunds)", pounds(collected)],
+          ["Teams not paid", rows ? String(teams.filter((t) => t.status === "active" && !paidTeams.has(t.id)).length) : "…"],
           ["Deposits held", String(held)],
           ["Entries", season.entries_open ? "Open" : "Closed"],
         ].map(([k, v]) => (
@@ -130,36 +139,55 @@ export function EntriesPanel({ seasons, teams, reloadSeasons }: { seasons: Seaso
       </div>
       <Msg msg={act.msg} />
       {error && <Msg msg={{ tone: "error", text: error }} />}
-      <ul className="divide-y divide-white/5 text-sm">
-        {shown.map((e) => (
-          <li key={e.id} className="flex flex-wrap items-center gap-3 py-2.5">
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold">{name(e.team_id)}</p>
-              <p className="text-white/55">
-                Paid by {e.payer?.display_name ?? "unknown"} · {e.paid_at ? ukDateTime(e.paid_at) : `started ${ukDateTime(e.created_at)}`}
-                {e.refunded_pence > 0 && ` · ${pounds(e.refunded_pence)} refunded`}
-                {e.admin_note && ` · ${e.admin_note}`}
-              </p>
-            </div>
-            {e.status === "paid" && (
-              <>
-                <span className={`rounded px-2 py-0.5 text-xs font-semibold uppercase ${e.deposit_status === "held" ? "bg-gold-400/15 text-gold-400" : e.deposit_status === "refunded" ? "bg-emerald-400/15 text-emerald-300" : "bg-rose-400/15 text-rose-300"}`}>
-                  Deposit {e.deposit_status === "forfeited" ? "kept" : e.deposit_status}
-                </span>
-                {e.deposit_status === "held" && (
+      {show === "unpaid" ? (
+        <>
+          <ul className="divide-y divide-white/5 text-sm">
+            {(rows ? unpaid : []).map(({ team, last }) => (
+              <li key={team.id} className="flex flex-wrap items-center gap-3 py-2.5">
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">{team.name}</p>
+                  <p className="text-white/55">{lastAttempt(last)}</p>
+                </div>
+                <span className="rounded bg-rose-400/15 px-2 py-0.5 text-xs font-semibold uppercase text-rose-300">Not paid</span>
+              </li>
+            ))}
+          </ul>
+          {rows && unpaid.length === 0 && <p className="text-sm text-white/65">Every active team has paid.</p>}
+        </>
+      ) : (
+        <>
+          <ul className="divide-y divide-white/5 text-sm">
+            {shown.map((e) => (
+              <li key={e.id} className="flex flex-wrap items-center gap-3 py-2.5">
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">{name(e.team_id)}</p>
+                  <p className="text-white/55">
+                    Paid by {e.payer?.display_name ?? "unknown"} · {e.paid_at ? ukDateTime(e.paid_at) : `started ${ukDateTime(e.created_at)}`}
+                    {e.refunded_pence > 0 && ` · ${pounds(e.refunded_pence)} refunded`}
+                    {e.admin_note && ` · ${e.admin_note}`}
+                  </p>
+                </div>
+                {e.status === "paid" && (
                   <>
-                    <button className={btnGhost} disabled={act.busy} onClick={() => refund(e, "deposit")}>Completed: refund deposit</button>
-                    <button className={btnGhost} disabled={act.busy} onClick={() => forfeit(e)}>Didn&apos;t complete: keep deposit</button>
-                    <button className={btnDanger} disabled={act.busy} onClick={() => refund(e, "full")}>Dropped out before start: full refund</button>
+                    <span className={`rounded px-2 py-0.5 text-xs font-semibold uppercase ${e.deposit_status === "held" ? "bg-gold-400/15 text-gold-400" : e.deposit_status === "refunded" ? "bg-emerald-400/15 text-emerald-300" : "bg-rose-400/15 text-rose-300"}`}>
+                      Deposit {e.deposit_status === "forfeited" ? "kept" : e.deposit_status}
+                    </span>
+                    {e.deposit_status === "held" && (
+                      <>
+                        <button className={btnGhost} disabled={act.busy} onClick={() => refund(e, "deposit")}>Completed: refund deposit</button>
+                        <button className={btnGhost} disabled={act.busy} onClick={() => forfeit(e)}>Didn&apos;t complete: keep deposit</button>
+                        <button className={btnDanger} disabled={act.busy} onClick={() => refund(e, "full")}>Dropped out before start: full refund</button>
+                      </>
+                    )}
                   </>
                 )}
-              </>
-            )}
-            {e.status !== "paid" && <span className="rounded bg-white/10 px-2 py-0.5 text-xs font-semibold uppercase text-white/70">{e.status === "pending" ? "Checkout started" : e.status === "expired" ? "Abandoned" : "Refunded"}</span>}
-          </li>
-        ))}
-      </ul>
-      {rows && shown.length === 0 && <p className="text-sm text-white/65">No entries here yet.</p>}
+                {e.status !== "paid" && <span className="rounded bg-white/10 px-2 py-0.5 text-xs font-semibold uppercase text-white/70">{e.status === "pending" ? "Checkout started" : e.status === "expired" ? "Abandoned" : "Refunded"}</span>}
+              </li>
+            ))}
+          </ul>
+          {rows && shown.length === 0 && <p className="text-sm text-white/65">No entries here yet.</p>}
+        </>
+      )}
     </Panel>
   );
 }
