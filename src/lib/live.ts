@@ -219,3 +219,10 @@ export async function getMatchesById(ids: string[]): Promise<LiveMatch[]> {
   const { data } = await sb.from("matches").select(matchCols).in("id", ids);
   return (data ?? []) as unknown as LiveMatch[];
 }
+
+/** Display names of a team's current registered members, from the public_team_squad() database function. */
+export async function getTeamSquad(teamId: string): Promise<{ display_name: string; joined_at: string }[]> {
+  const sb = await db();
+  const { data } = await sb.rpc("public_team_squad", { p_team: teamId });
+  return (data ?? []) as { display_name: string; joined_at: string }[];
+}

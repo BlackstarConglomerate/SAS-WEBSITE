@@ -6,7 +6,7 @@ import { Crest, Empty, LiveMatchCard, Loading } from "@/components/live";
 import { FormPill, SectionHeading } from "@/components/ui";
 import { teamHonours } from "@/lib/honours";
 import { playerHref } from "@/lib/links";
-import { getCurrentSeason, getDivisions, getTeamBySlug, getTeamMatches, getTeamPlayers, type LiveMatch } from "@/lib/live";
+import { getCurrentSeason, getDivisions, getTeamBySlug, getTeamMatches, getTeamPlayers, getTeamSquad, type LiveMatch, type LivePlayer } from "@/lib/live";
 import { teams } from "@/lib/data";
 
 /** Known teams get a prebuilt page shell; teams added later render on first visit. */
@@ -47,9 +47,18 @@ async function Team({ slug }: { slug: string }) {
   const team = found ?? (past && honours.length > 0 ? { id: "", name: past.name, slug: past.id, short_name: past.short, logo_url: past.logo ?? null } : null);
   if (!team) notFound();
 
-  const [matches, players, divisions] = season && found
-    ? await Promise.all([getTeamMatches(season.id, team.id), getTeamPlayers(season.id, team.id), getDivisions(season.id)])
-    : [[], [], []];
+  const [matches, players, divisions, members] = season && found
+    ? await Promise.all([getTeamMatches(season.id, team.id), getTeamPlayers(season.id, team.id), getDivisions(season.id), getTeamSquad(team.id)])
+    : found
+      ? [[], [], [], await getTeamSquad(found.id)]
+      : [[], [], [], []];
+
+  // Every registered member, with their stats where they have some, plus anyone with stats for the team who isn't registered.
+  const statsByName = new Map(players.map((p) => [p.player_name.trim().toLowerCase(), p]));
+  const squad: { name: string; stats: LivePlayer | null }[] = [
+    ...members.map((m) => ({ name: m.display_name, stats: statsByName.get(m.display_name.trim().toLowerCase()) ?? null })),
+    ...players.filter((p) => !members.some((m) => m.display_name.trim().toLowerCase() === p.player_name.trim().toLowerCase())).map((p) => ({ name: p.player_name, stats: p })),
+  ].sort((a, b) => Number(b.stats?.points ?? -1) - Number(a.stats?.points ?? -1) || a.name.localeCompare(b.name));
 
   const played = matches.map((m) => resultFor(m, team.id)).filter((r) => r !== null);
   const record = {
@@ -172,8 +181,8 @@ async function Team({ slug }: { slug: string }) {
         {found && (
         <>
         <section>
-          <SectionHeading title="Squad" />
-          {players.length > 0 ? (
+          <SectionHeading title={squad.length > 0 ? `Squad (${squad.length})` : "Squad"} />
+          {squad.length > 0 ? (
             <div className="overflow-x-auto rounded-lg border border-white/10 bg-navy-900">
               <table className="w-full min-w-[560px] text-sm">
                 <caption className="sr-only">{team.name} squad stats this season</caption>
@@ -189,24 +198,24 @@ async function Team({ slug }: { slug: string }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {players.map((p) => (
-                    <tr key={p.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.03]">
+                  {squad.map(({ name, stats: p }) => (
+                    <tr key={name} className="border-b border-white/5 last:border-0 hover:bg-white/[0.03]">
                       <th scope="row" className="px-3 py-2.5 text-left font-semibold">
-                        <Link href={playerHref(p.player_name)} className="hover:text-pink-400 hover:underline">{p.player_name}</Link>
+                        <Link href={playerHref(name)} className="hover:text-pink-400 hover:underline">{name}</Link>
                       </th>
-                      <td className="px-2 py-2.5 text-center text-white/70">{p.position ?? "-"}</td>
-                      <td className="px-2 py-2.5 text-center text-white/70">{p.appearances}</td>
-                      <td className="px-2 py-2.5 text-center text-white/70">{p.goals}</td>
-                      <td className="px-2 py-2.5 text-center text-white/70">{p.assists}</td>
-                      <td className="px-2 py-2.5 text-center text-white/70">{p.avg_rating ?? "-"}</td>
-                      <td className="px-3 py-2.5 text-center font-bold">{Number(p.points)}</td>
+                      <td className="px-2 py-2.5 text-center text-white/70">{p?.position ?? "-"}</td>
+                      <td className="px-2 py-2.5 text-center text-white/70">{p?.appearances ?? 0}</td>
+                      <td className="px-2 py-2.5 text-center text-white/70">{p?.goals ?? 0}</td>
+                      <td className="px-2 py-2.5 text-center text-white/70">{p?.assists ?? 0}</td>
+                      <td className="px-2 py-2.5 text-center text-white/70">{p?.avg_rating ?? "-"}</td>
+                      <td className="px-3 py-2.5 text-center font-bold">{p ? Number(p.points) : 0}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           ) : (
-            <Empty>Players show here once they have stats from an approved match.</Empty>
+            <Empty>No registered players on this team yet.</Empty>
           )}
         </section>
 
