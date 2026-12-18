@@ -23,12 +23,15 @@ type Match = {
 
 const blank = { division_id: "", competition: "League", home_team_id: "", away_team_id: "", kickoff_at: "" };
 
-export function FixturesPanel({ seasons, teams }: { seasons: Season[]; teams: Team[] }) {
+export function FixturesPanel({ seasons, teams, onChange }: { seasons: Season[]; teams: Team[]; onChange?: () => void }) {
   const [seasonId, setSeasonId] = useState((seasons.find((s) => s.is_current) ?? seasons[0])?.id ?? "");
   const [divisions] = useDivisions(seasonId);
   const load = useCallback(() => sb().from("matches").select("*").eq("season_id", seasonId).order("kickoff_at"), [seasonId]);
   const [rows, error, reload] = useData<Match[]>(load);
-  const act = useAction(reload);
+  const act = useAction(() => {
+    reload();
+    onChange?.();
+  });
   const [form, setForm] = useState(blank);
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
