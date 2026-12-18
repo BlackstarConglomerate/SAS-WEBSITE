@@ -19,6 +19,7 @@ export default function Footer() {
             ["/league-table", "League table"],
             ["/fixtures", "Fixtures & results"],
             ["/leaderboards", "Leaderboards"],
+            ["/free-agents", "Free agents"],
             ["/past-winners", "Past winners"],
           ]}
         />
