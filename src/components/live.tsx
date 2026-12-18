@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { LiveDivision, LiveMatch, LiveStanding, LiveTeam } from "@/lib/live";
+import { teamHref } from "@/lib/links";
 
 export function Crest({ team, size = 26 }: { team: Pick<LiveTeam, "name" | "logo_url" | "short_name"> | null; size?: number }) {
   if (team?.logo_url) {
@@ -13,12 +14,22 @@ export function Crest({ team, size = 26 }: { team: Pick<LiveTeam, "name" | "logo
   );
 }
 
-export function TeamLabel({ team, size, className = "" }: { team: Pick<LiveTeam, "name" | "logo_url" | "short_name"> | null; size?: number; className?: string }) {
+/** A team's name, linked to its team page when the team has one. */
+export function TeamLink({ team, className = "", children }: { team: Pick<LiveTeam, "slug"> | null; className?: string; children: React.ReactNode }) {
+  if (!team?.slug) return <span className={className}>{children}</span>;
   return (
-    <span className={`flex min-w-0 items-center gap-2.5 ${className}`}>
+    <Link href={teamHref(team.slug)} className={`hover:text-pink-400 hover:underline ${className}`}>
+      {children}
+    </Link>
+  );
+}
+
+export function TeamLabel({ team, size, className = "" }: { team: Pick<LiveTeam, "name" | "logo_url" | "short_name" | "slug"> | null; size?: number; className?: string }) {
+  return (
+    <TeamLink team={team} className={`flex min-w-0 items-center gap-2.5 ${className}`}>
       <Crest team={team} size={size} />
       <span className="truncate">{team?.name ?? "Unknown team"}</span>
-    </span>
+    </TeamLink>
   );
 }
 
@@ -62,7 +73,7 @@ export function StandingsTable({ division, compact = false, limit }: { division:
                 <span className={`inline-block border-l-2 pl-2 ${r.position <= division.playoff_places ? "border-pink-500" : division.playoff_places > 0 ? "border-gold-400/60" : "border-transparent"}`}>{r.position}</span>
               </td>
               <td className="px-2 py-2.5 font-medium">
-                <TeamLabel team={{ name: r.team_name, logo_url: r.logo_url, short_name: r.short_name }} size={compact ? 22 : 26} />
+                <TeamLabel team={{ name: r.team_name, logo_url: r.logo_url, short_name: r.short_name, slug: r.slug }} size={compact ? 22 : 26} />
               </td>
               <td className="px-2 py-2.5 text-center text-white/80">{r.played}</td>
               {!compact && (
@@ -104,10 +115,10 @@ export function LiveMatchCard({ m }: { m: LiveMatch }) {
         <span className="shrink-0">{ukDate(m.kickoff_at, { weekday: "short", day: "numeric", month: "short" })}</span>
       </div>
       <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-        <div className="flex min-w-0 items-center justify-end gap-2 text-right">
+        <TeamLink team={m.home} className="flex min-w-0 items-center justify-end gap-2 text-right">
           <span className="truncate font-semibold">{m.home.name}</span>
           <Crest team={m.home} size={34} />
-        </div>
+        </TeamLink>
         <div className="font-display min-w-[64px] rounded bg-navy-800 px-3 py-1.5 text-center text-xl font-bold">
           {played ? (
             <>
@@ -119,10 +130,10 @@ export function LiveMatchCard({ m }: { m: LiveMatch }) {
             <span className="text-base text-pink-400">{ukDate(m.kickoff_at, { hour: "2-digit", minute: "2-digit" })}</span>
           )}
         </div>
-        <div className="flex min-w-0 items-center gap-2">
+        <TeamLink team={m.away} className="flex min-w-0 items-center gap-2">
           <Crest team={m.away} size={34} />
           <span className="truncate font-semibold">{m.away.name}</span>
-        </div>
+        </TeamLink>
       </div>
       {label && <p className={`mt-2 text-center text-[11px] uppercase tracking-wider ${played ? "text-white/60" : "text-gold-400"}`}>{label}</p>}
     </article>

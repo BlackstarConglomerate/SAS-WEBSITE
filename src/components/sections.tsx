@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getCompetitionPlayers, getCurrentSeason, getDivisions, getMatches, getPlayers } from "@/lib/live";
 import { playerImage } from "@/lib/data";
+import { playerHref } from "@/lib/links";
 import LeaderboardTable from "./LeaderboardTable";
 import { Empty, LiveMatchCard, StandingsTable, TeamLabel } from "./live";
 import { SectionHeading } from "./ui";
@@ -96,7 +97,7 @@ export async function FeaturedPlayers() {
       {players.map((p) => {
         const img = playerImage(p.player_name);
         return (
-          <Link key={p.id} href="/leaderboards" className="group relative block aspect-[3/4] overflow-hidden rounded-lg border border-white/10 bg-navy-900">
+          <Link key={p.id} href={playerHref(p.player_name)} className="group relative block aspect-[3/4] overflow-hidden rounded-lg border border-white/10 bg-navy-900">
             {img ? (
               <Image src={img} alt={p.player_name} fill sizes="(min-width: 768px) 300px, 50vw" className="object-cover object-top transition duration-500 group-hover:scale-105" />
             ) : (
@@ -124,7 +125,7 @@ export async function TopScorers() {
       {players.map((p, i) => (
         <li key={p.id} className="flex items-center gap-4 px-4 py-3">
           <span className="font-display w-6 text-xl font-extrabold text-pink-400">{i + 1}</span>
-          <span className="font-semibold">{p.player_name}</span>
+          <Link href={playerHref(p.player_name)} className="font-semibold hover:text-pink-400 hover:underline">{p.player_name}</Link>
           <span className="hidden text-sm text-white/60 sm:block"><TeamLabel team={p.team} size={20} /></span>
           <span className="font-display ml-auto text-2xl font-bold">{p.goals}</span>
         </li>

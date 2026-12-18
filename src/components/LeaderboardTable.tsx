@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { playerHref } from "@/lib/links";
 import { useMemo, useState } from "react";
 import type { LivePlayer } from "@/lib/live";
 import { TeamLabel } from "./live";
@@ -67,7 +69,7 @@ export default function LeaderboardTable({ players: all, competitions = [] }: { 
             </div>
             <div className="flex items-end justify-between gap-3 p-4">
               <div className="min-w-0">
-                <p className="font-display truncate text-2xl font-extrabold uppercase leading-none">{p.player_name}</p>
+                <Link href={playerHref(p.player_name)} className="font-display block truncate text-2xl font-extrabold uppercase leading-none hover:text-pink-400">{p.player_name}</Link>
                 <div className="mt-2 text-sm text-white/70"><TeamLabel team={p.team} size={20} /></div>
               </div>
               <p className="font-display text-4xl font-extrabold text-pink-400">{p[sort] ?? "-"}</p>
@@ -95,7 +97,7 @@ export default function LeaderboardTable({ players: all, competitions = [] }: { 
             {sorted.map((p, i) => (
               <tr key={p.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.03]">
                 <td className="px-3 py-2.5 text-center text-white/60">{i + 1}</td>
-                <td className="px-2 py-2.5 font-semibold">{p.player_name}</td>
+                <td className="px-2 py-2.5 font-semibold"><Link href={playerHref(p.player_name)} className="hover:text-pink-400 hover:underline">{p.player_name}</Link></td>
                 <td className="px-2 py-2.5 text-white/80"><TeamLabel team={p.team} size={22} /></td>
                 <td className="px-2 py-2.5 text-center text-white/70">{p.position ?? "-"}</td>
                 <td className="px-2 py-2.5 text-center text-white/70">{p.appearances}</td>
