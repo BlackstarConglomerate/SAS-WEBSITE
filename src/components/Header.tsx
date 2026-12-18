@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/lib/supabase/useAuth";
+import NotificationBell from "./NotificationBell";
 
 export const mainNav = [
   { href: "/", label: "Home" },
@@ -116,9 +117,15 @@ export default function Header() {
           )}
         </div>
 
+        {user && (
+          <div className="ml-auto sm:ml-0">
+            <NotificationBell userId={user.id} />
+          </div>
+        )}
+
         <button
           type="button"
-          className="ml-auto rounded p-2 text-white sm:ml-1 xl:hidden"
+          className={`${user ? "ml-1" : "ml-auto"} rounded p-2 text-white sm:ml-1 xl:hidden`}
           aria-expanded={open}
           aria-controls="mobile-menu"
           onClick={() => setOpen((o) => !o)}
