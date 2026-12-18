@@ -14,7 +14,7 @@ async function db() {
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
-export type LiveTeam = { id: string; name: string; short_name: string | null; logo_url: string | null };
+export type LiveTeam = { id: string; name: string; slug?: string | null; short_name: string | null; logo_url: string | null };
 
 export type LiveStanding = {
   team_id: string;
@@ -31,6 +31,7 @@ export type LiveStanding = {
   adjustment: number;
   points: number;
   position: number;
+  slug?: string | null;
 };
 
 export type LiveDivision = { id: string; name: string; playoff_places: number; standings: LiveStanding[] };
@@ -62,7 +63,7 @@ export type LivePlayer = {
 
 export type LiveSeason = { id: string; name: string; game: string; points_win: number; points_draw: number; points_loss: number };
 
-const teamCols = "id, name, short_name, logo_url";
+const teamCols = "id, name, slug, short_name, logo_url";
 
 export async function getCurrentSeason(): Promise<LiveSeason | null> {
   const sb = await db();
@@ -72,23 +73,29 @@ export async function getCurrentSeason(): Promise<LiveSeason | null> {
 
 export async function getDivisions(seasonId: string): Promise<LiveDivision[]> {
   const sb = await db();
-  const [{ data: divs }, { data: rows }] = await Promise.all([
+  const [{ data: divs }, { data: rows }, { data: teams }] = await Promise.all([
     sb.from("divisions").select("id, name, playoff_places, sort_order").eq("season_id", seasonId).order("sort_order").order("name"),
     sb.from("standings").select("*").order("position"),
+    sb.from("teams").select("id, slug"),
   ]);
+  const slugs = new Map(((teams ?? []) as { id: string; slug: string | null }[]).map((t) => [t.id, t.slug]));
   return (divs ?? []).map((d) => ({
     id: d.id,
     name: d.name,
     playoff_places: d.playoff_places,
-    standings: ((rows ?? []) as (LiveStanding & { division_id: string })[]).filter((r) => r.division_id === d.id),
+    standings: ((rows ?? []) as (LiveStanding & { division_id: string })[])
+      .filter((r) => r.division_id === d.id)
+      .map((r) => ({ ...r, slug: slugs.get(r.team_id) ?? null })),
   }));
 }
+
+const matchCols = `id, competition, kickoff_at, status, home_score, away_score, home:teams!matches_home_team_id_fkey(${teamCols}), away:teams!matches_away_team_id_fkey(${teamCols})`;
 
 export async function getMatches(seasonId: string, which: "upcoming" | "results", limit = 50): Promise<LiveMatch[]> {
   const sb = await db();
   let q = sb
     .from("matches")
-    .select(`id, competition, kickoff_at, status, home_score, away_score, home:teams!matches_home_team_id_fkey(${teamCols}), away:teams!matches_away_team_id_fkey(${teamCols})`)
+    .select(matchCols)
     .eq("season_id", seasonId);
   q = which === "upcoming"
     ? q.in("status", ["scheduled", "postponed"]).order("kickoff_at", { ascending: true })
@@ -126,4 +133,89 @@ export async function getCompetitionPlayers(seasonId: string): Promise<Record<st
     });
   }
   return out;
+}
+
+/* ---------- Team and player pages ---------- */
+
+export type LivePlayerSeason = LivePlayer & { possession_won: number; possession_lost: number; season: { id: string; name: string; game: string } | null };
+
+export type LivePlayerMatch = {
+  id: string;
+  match_id: string;
+  team_id: string;
+  competition: string;
+  kickoff_at: string;
+  motm: boolean;
+  goals: number;
+  assists: number;
+  clean_sheet: boolean;
+  rating: number | null;
+  points: number;
+};
+
+/** Escapes % and _ so a player name matches itself only, ignoring letter case. */
+const exact = (v: string) => v.replace(/[\\%_]/g, (c) => `\\${c}`);
+
+export async function getTeamBySlug(slug: string): Promise<LiveTeam | null> {
+  const sb = await db();
+  const { data } = await sb.from("teams").select(teamCols).eq("slug", slug).maybeSingle();
+  return data;
+}
+
+/** Every published match a team plays in a season, oldest first. */
+export async function getTeamMatches(seasonId: string, teamId: string): Promise<LiveMatch[]> {
+  const sb = await db();
+  const { data } = await sb
+    .from("matches")
+    .select(matchCols)
+    .eq("season_id", seasonId)
+    .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`)
+    .order("kickoff_at", { ascending: true });
+  return (data ?? []) as unknown as LiveMatch[];
+}
+
+/** Players with published stats for a team this season, best first. */
+export async function getTeamPlayers(seasonId: string, teamId: string): Promise<LivePlayer[]> {
+  const sb = await db();
+  const { data } = await sb
+    .from("player_stats")
+    .select(`id, player_name, position, appearances, goals, assists, clean_sheets, avg_rating, points, motm, team:teams(${teamCols})`)
+    .eq("season_id", seasonId)
+    .eq("team_id", teamId)
+    .order("points", { ascending: false })
+    .order("goals", { ascending: false });
+  return (data ?? []) as unknown as LivePlayer[];
+}
+
+/** A player's published season totals (every season on record), their approved match lines and per-competition totals. */
+export async function getPlayerRecord(name: string) {
+  const sb = await db();
+  const [{ data: seasons }, { data: matches }, { data: comps }] = await Promise.all([
+    sb
+      .from("player_stats")
+      .select(`id, player_name, position, appearances, goals, assists, clean_sheets, avg_rating, points, motm, possession_won, possession_lost, team:teams(${teamCols}), season:seasons(id, name, game)`)
+      .ilike("player_name", exact(name)),
+    sb
+      .from("player_match_points")
+      .select("id, match_id, team_id, competition, kickoff_at, motm, goals, assists, clean_sheet, rating, points")
+      .ilike("player_name", exact(name))
+      .order("kickoff_at", { ascending: false })
+      .limit(20),
+    sb
+      .from("player_competition_stats")
+      .select("season_id, competition, appearances, goals, assists, clean_sheets, motm, avg_rating, points")
+      .ilike("player_name", exact(name)),
+  ]);
+  return {
+    seasons: (seasons ?? []) as unknown as LivePlayerSeason[],
+    matches: (matches ?? []) as LivePlayerMatch[],
+    competitions: (comps ?? []) as { season_id: string; competition: string; appearances: number; goals: number; assists: number; clean_sheets: number; motm: number; avg_rating: number | null; points: number }[],
+  };
+}
+
+export async function getMatchesById(ids: string[]): Promise<LiveMatch[]> {
+  if (ids.length === 0) return [];
+  const sb = await db();
+  const { data } = await sb.from("matches").select(matchCols).in("id", ids);
+  return (data ?? []) as unknown as LiveMatch[];
 }
