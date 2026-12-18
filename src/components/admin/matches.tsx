@@ -200,6 +200,8 @@ type Stat = {
   goals: number;
   assists: number;
   clean_sheets: number;
+  possession_won: number;
+  possession_lost: number;
   avg_rating: number | null;
   published: boolean;
   correction_reason: string | null;
@@ -208,7 +210,9 @@ type Stat = {
   from_matches: boolean;
 };
 
-const blankStat = { player_name: "", team_id: "", position: "", appearances: 0, goals: 0, assists: 0, clean_sheets: 0, avg_rating: "" as string | number };
+const statLabels = { appearances: "Apps", goals: "Goals", assists: "Assists", clean_sheets: "CS", possession_won: "Poss won", possession_lost: "Poss lost" };
+
+const blankStat = { player_name: "", team_id: "", position: "", appearances: 0, goals: 0, assists: 0, clean_sheets: 0, possession_won: 0, possession_lost: 0, avg_rating: "" as string | number };
 
 export function StatsPanel({ seasons, teams }: { seasons: Season[]; teams: Team[] }) {
   const [seasonId, setSeasonId] = useState((seasons.find((s) => s.is_current) ?? seasons[0])?.id ?? "");
@@ -235,6 +239,8 @@ export function StatsPanel({ seasons, teams }: { seasons: Season[]; teams: Team[
           goals: form.goals,
           assists: form.assists,
           clean_sheets: form.clean_sheets,
+          possession_won: form.possession_won,
+          possession_lost: form.possession_lost,
           avg_rating: form.avg_rating === "" ? null : Number(form.avg_rating),
           published: true,
         }),
@@ -256,6 +262,8 @@ export function StatsPanel({ seasons, teams }: { seasons: Season[]; teams: Team[
           goals: editing.goals,
           assists: editing.assists,
           clean_sheets: editing.clean_sheets,
+          possession_won: editing.possession_won,
+          possession_lost: editing.possession_lost,
           avg_rating: editing.avg_rating,
           published: editing.published,
           correction_reason: editing.correction_reason?.trim() || null,
@@ -272,10 +280,10 @@ export function StatsPanel({ seasons, teams }: { seasons: Season[]; teams: Team[
   return (
     <Panel
       title="Player stats"
-      intro="Season totals for the leaderboards. Players marked 'from fixtures' are worked out automatically from approved player stats; editing them by hand is overwritten the next time their stats are approved. Use the player's gamertag as their name so it matches their profile."
+      intro="Season totals for the leaderboards. Players marked 'from fixtures' are worked out automatically from approved player stats; editing them by hand is overwritten the next time their stats are approved, so correct a single fixture (including possession won and lost) under Player stats to approve instead. Use the player's gamertag as their name so it matches their profile."
       actions={<div className="flex gap-2"><Search value={q} onChange={setQ} placeholder="Search players" /><SeasonSelect seasons={seasons} value={seasonId} onChange={setSeasonId} /></div>}
     >
-      <form onSubmit={add} className="grid gap-2 rounded border border-white/10 p-3 sm:grid-cols-4 lg:grid-cols-[1.5fr_1.5fr_70px_repeat(5,70px)_auto] lg:items-end">
+      <form onSubmit={add} className="grid gap-2 rounded border border-white/10 p-3 sm:grid-cols-4 lg:grid-cols-[1.5fr_1.5fr_70px_repeat(7,70px)_auto] lg:items-end">
         <L label="Player"><input required value={form.player_name} onChange={(e) => setForm({ ...form, player_name: e.target.value })} className={input} maxLength={40} /></L>
         <L label="Team">
           <select value={form.team_id} onChange={(e) => setForm({ ...form, team_id: e.target.value })} className={input}>
@@ -288,23 +296,25 @@ export function StatsPanel({ seasons, teams }: { seasons: Season[]; teams: Team[
         <L label="Goals"><input type="number" min={0} value={form.goals} onChange={(e) => setForm({ ...form, goals: num(e.target.value) })} className={input} /></L>
         <L label="Assists"><input type="number" min={0} value={form.assists} onChange={(e) => setForm({ ...form, assists: num(e.target.value) })} className={input} /></L>
         <L label="CS"><input type="number" min={0} value={form.clean_sheets} onChange={(e) => setForm({ ...form, clean_sheets: num(e.target.value) })} className={input} /></L>
+        <L label="Poss won"><input type="number" min={0} value={form.possession_won} onChange={(e) => setForm({ ...form, possession_won: num(e.target.value) })} className={input} /></L>
+        <L label="Poss lost"><input type="number" min={0} value={form.possession_lost} onChange={(e) => setForm({ ...form, possession_lost: num(e.target.value) })} className={input} /></L>
         <L label="Rating"><input type="number" min={0} max={10} step={0.1} value={form.avg_rating} onChange={(e) => setForm({ ...form, avg_rating: e.target.value })} className={input} /></L>
         <button className={btn} disabled={act.busy}>Add</button>
       </form>
       <Msg msg={act.msg} />
       {error && <Msg msg={{ tone: "error", text: error }} />}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[820px] text-sm">
+        <table className="w-full min-w-[960px] text-sm">
           <thead>
             <tr className="border-b border-white/10 text-left text-xs uppercase tracking-wider text-white/65">
-              <th className={cell}>Player</th><th className={cell}>Team</th><th className={cell}>Pos</th><th className={cell}>Apps</th><th className={cell}>Goals</th><th className={cell}>Assists</th><th className={cell}>CS</th><th className={cell}>Rating</th><th className={cell}>MOTM</th><th className={cell}>Points</th><th className={cell}>Shown</th><th className={cell} />
+              <th className={cell}>Player</th><th className={cell}>Team</th><th className={cell}>Pos</th><th className={cell}>Apps</th><th className={cell}>Goals</th><th className={cell}>Assists</th><th className={cell}>CS</th><th className={cell}>Poss won</th><th className={cell}>Poss lost</th><th className={cell}>Rating</th><th className={cell}>MOTM</th><th className={cell}>Points</th><th className={cell}>Shown</th><th className={cell} />
             </tr>
           </thead>
           <tbody>
             {shown.map((s) =>
               editing?.id === s.id ? (
                 <tr key={s.id} className="border-b border-pink-500/40 bg-pink-500/5">
-                  <td className={cell} colSpan={12}>
+                  <td className={cell} colSpan={14}>
                     <form onSubmit={save} className="flex flex-wrap items-end gap-2 py-1">
                       <L label="Player"><input required value={editing.player_name} onChange={(e) => setEditing({ ...editing, player_name: e.target.value })} className={`${input} w-40`} /></L>
                       <L label="Team">
@@ -314,8 +324,8 @@ export function StatsPanel({ seasons, teams }: { seasons: Season[]; teams: Team[
                         </select>
                       </L>
                       <L label="Pos"><input value={editing.position ?? ""} onChange={(e) => setEditing({ ...editing, position: e.target.value })} className={numIn} /></L>
-                      {(["appearances", "goals", "assists", "clean_sheets"] as const).map((k) => (
-                        <L key={k} label={k === "clean_sheets" ? "CS" : k === "appearances" ? "Apps" : k}><input type="number" min={0} value={editing[k]} onChange={(e) => setEditing({ ...editing, [k]: num(e.target.value) })} className={numIn} /></L>
+                      {(["appearances", "goals", "assists", "clean_sheets", "possession_won", "possession_lost"] as const).map((k) => (
+                        <L key={k} label={statLabels[k]}><input type="number" min={0} value={editing[k]} onChange={(e) => setEditing({ ...editing, [k]: num(e.target.value) })} className={numIn} /></L>
                       ))}
                       <L label="Rating"><input type="number" min={0} max={10} step={0.1} value={editing.avg_rating ?? ""} onChange={(e) => setEditing({ ...editing, avg_rating: e.target.value === "" ? null : Number(e.target.value) })} className={numIn} /></L>
                       <L label="Reason for change"><input value={editing.correction_reason ?? ""} onChange={(e) => setEditing({ ...editing, correction_reason: e.target.value })} className={`${input} w-48`} placeholder="Optional" /></L>
@@ -334,6 +344,8 @@ export function StatsPanel({ seasons, teams }: { seasons: Season[]; teams: Team[
                   <td className={cell}>{s.goals}</td>
                   <td className={cell}>{s.assists}</td>
                   <td className={cell}>{s.clean_sheets}</td>
+                  <td className={cell}>{s.possession_won ?? 0}</td>
+                  <td className={cell}>{s.possession_lost ?? 0}</td>
                   <td className={cell}>{s.avg_rating ?? "-"}</td>
                   <td className={cell}>{s.motm}</td>
                   <td className={`${cell} font-bold text-pink-300`}>{s.points}</td>
@@ -369,6 +381,7 @@ const tableLabels: Record<string, string> = {
   competition_entries: "Paid entry",
   scoring_rules: "Points rules",
   stat_submissions: "Player stats submission",
+  stat_lines: "Player match stats",
   result_submissions: "Submitted result",
   logo_requests: "Logo request",
 };

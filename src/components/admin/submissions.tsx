@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { TeamCrest } from "@/components/forms";
 import { defaultRules, linePoints, ruleLabels, type ScoringRules, type StatLine } from "@/lib/points";
 import { publishLogo, signedUrls } from "@/lib/supabase/uploads";
-import { L, Msg, Panel, SeasonSelect, btn, btnDanger, confirmAction, input, niceError, sb, useAction, useData, ukDateTime, type Season } from "./kit";
+import { L, Msg, Panel, SeasonSelect, btn, btnDanger, btnGhost, confirmAction, input, niceError, sb, useAction, useData, ukDateTime, type Season } from "./kit";
 
 type Submission = {
   id: string;
@@ -225,6 +225,42 @@ type StatSub = {
   lines: (StatLine & { id: string; player_name: string })[];
 };
 
+type LineEdit = {
+  id: string;
+  player_name: string;
+  motm: boolean;
+  goals: string;
+  assists: string;
+  clean_sheet: boolean;
+  possession_won: string;
+  possession_lost: string;
+  rating: string;
+  reason: string;
+};
+const lineNum = `${input} w-14 px-1.5 py-1 text-center`;
+const editable = (r: StatSub) => r.status === "pending" || r.status === "approved";
+const startEdit = (l: StatSub["lines"][number]): LineEdit => ({
+  id: l.id,
+  player_name: l.player_name,
+  motm: l.motm,
+  goals: String(l.goals),
+  assists: String(l.assists),
+  clean_sheet: l.clean_sheet,
+  possession_won: String(l.possession_won),
+  possession_lost: String(l.possession_lost),
+  rating: String(l.rating),
+  reason: "",
+});
+const editedLine = (e: LineEdit): StatLine => ({
+  motm: e.motm,
+  goals: Number(e.goals) || 0,
+  assists: Number(e.assists) || 0,
+  clean_sheet: e.clean_sheet,
+  possession_won: Number(e.possession_won) || 0,
+  possession_lost: Number(e.possession_lost) || 0,
+  rating: Number(e.rating) || 0,
+});
+
 export function PlayerStatsApprovalsPanel({ onChange }: { onChange?: () => void }) {
   const [status, setStatus] = useState("pending");
   const load = useCallback(
@@ -250,10 +286,32 @@ export function PlayerStatsApprovalsPanel({ onChange }: { onChange?: () => void 
     sb().from("match_proofs").select("id, match_id, team_id, path").in("match_id", matchIds.split(",")).order("created_at").then(({ data }) => setProofs((data ?? []) as Proof[]));
   }, [matchIds]);
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const [lineEdit, setLineEdit] = useState<LineEdit | null>(null);
   const act = useAction(() => {
     reload();
     onChange?.();
   });
+
+  const saveLine = async (r: StatSub) => {
+    if (!lineEdit) return;
+    const e = lineEdit;
+    const ok = await act.run(
+      () =>
+        sb().rpc("admin_update_stat_line", {
+          p_line: e.id,
+          p_motm: e.motm,
+          p_goals: Number(e.goals) || 0,
+          p_assists: Number(e.assists) || 0,
+          p_clean_sheet: e.clean_sheet,
+          p_possession_won: Number(e.possession_won) || 0,
+          p_possession_lost: Number(e.possession_lost) || 0,
+          p_rating: Number(e.rating) || 0,
+          p_reason: e.reason.trim() || null,
+        }),
+      r.status === "approved" ? `Saved ${e.player_name}. Their totals and the leaderboard are updated.` : `Saved ${e.player_name}.`,
+    );
+    if (ok) setLineEdit(null);
+  };
 
   const review = async (r: StatSub, approve: boolean) => {
     const what = `${r.team?.name}'s player stats for ${r.match?.home?.name} v ${r.match?.away?.name}`;
@@ -264,7 +322,7 @@ export function PlayerStatsApprovalsPanel({ onChange }: { onChange?: () => void 
   return (
     <Panel
       title="Player stats to approve"
-      intro="Each manager sends their own players' stats for a fixture. Check them against the stat pictures, then approve to add the points."
+      intro="Each manager sends their own players' stats for a fixture, including possession won and lost. Check them against the stat pictures, then approve to add the points. Use Edit to correct a player's line before or after approving; approved changes update their totals and the leaderboard straight away."
       actions={
         <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} className={`${input} w-auto`}>
           {["pending", "approved", "rejected", "replaced"].map((s) => <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>)}
@@ -288,11 +346,29 @@ export function PlayerStatsApprovalsPanel({ onChange }: { onChange?: () => void 
                 <table className="w-full min-w-[640px] text-sm">
                   <thead>
                     <tr className="border-b border-white/10 text-left text-xs uppercase tracking-wider text-white/60">
-                      <th className="py-1 pr-2">Player</th><th className="px-1 text-center">MOTM</th><th className="px-1 text-center">G</th><th className="px-1 text-center">A</th><th className="px-1 text-center">CS</th><th className="px-1 text-center">Won</th><th className="px-1 text-center">Lost</th><th className="px-1 text-center">Rating</th><th className="px-1 text-center">Points</th>
+                      <th className="py-1 pr-2">Player</th><th className="px-1 text-center">MOTM</th><th className="px-1 text-center">G</th><th className="px-1 text-center">A</th><th className="px-1 text-center">CS</th><th className="px-1 text-center">Won</th><th className="px-1 text-center">Lost</th><th className="px-1 text-center">Rating</th><th className="px-1 text-center">Points</th>{editable(r) && <th className="sr-only">Edit</th>}
                     </tr>
                   </thead>
                   <tbody>
-                    {r.lines.map((l) => (
+                    {r.lines.map((l) =>
+                      lineEdit?.id === l.id ? (
+                        <tr key={l.id} className="border-b border-pink-500/40 bg-pink-500/5">
+                          <td className="py-1 pr-2 font-semibold">{l.player_name}</td>
+                          <td className="px-1 text-center"><input type="checkbox" aria-label="Man of the Match" checked={lineEdit.motm} onChange={(e) => setLineEdit({ ...lineEdit, motm: e.target.checked })} className="h-4 w-4 accent-pink-500" /></td>
+                          <td className="px-1 text-center"><input type="number" min={0} max={30} aria-label="Goals" value={lineEdit.goals} onChange={(e) => setLineEdit({ ...lineEdit, goals: e.target.value })} className={lineNum} /></td>
+                          <td className="px-1 text-center"><input type="number" min={0} max={30} aria-label="Assists" value={lineEdit.assists} onChange={(e) => setLineEdit({ ...lineEdit, assists: e.target.value })} className={lineNum} /></td>
+                          <td className="px-1 text-center"><input type="checkbox" aria-label="Clean sheet" checked={lineEdit.clean_sheet} onChange={(e) => setLineEdit({ ...lineEdit, clean_sheet: e.target.checked })} className="h-4 w-4 accent-pink-500" /></td>
+                          <td className="px-1 text-center"><input type="number" min={0} max={200} aria-label="Possession won" value={lineEdit.possession_won} onChange={(e) => setLineEdit({ ...lineEdit, possession_won: e.target.value })} className={lineNum} /></td>
+                          <td className="px-1 text-center"><input type="number" min={0} max={200} aria-label="Possession lost" value={lineEdit.possession_lost} onChange={(e) => setLineEdit({ ...lineEdit, possession_lost: e.target.value })} className={lineNum} /></td>
+                          <td className="px-1 text-center"><input type="number" min={0} max={10} step={0.1} aria-label="Rating" value={lineEdit.rating} onChange={(e) => setLineEdit({ ...lineEdit, rating: e.target.value })} className={lineNum} /></td>
+                          <td className="font-display px-1 text-center font-bold text-pink-300">{linePoints(editedLine(lineEdit), rule)}</td>
+                          <td className="whitespace-nowrap pl-1 text-right">
+                            <input aria-label="Reason for change (optional)" placeholder="Reason (optional)" value={lineEdit.reason} onChange={(e) => setLineEdit({ ...lineEdit, reason: e.target.value })} className={`${input} mr-1 w-36 px-1.5 py-1`} maxLength={300} />
+                            <button className={btn} disabled={act.busy} onClick={() => saveLine(r)}>Save</button>{" "}
+                            <button className={btnGhost} onClick={() => setLineEdit(null)}>Cancel</button>
+                          </td>
+                        </tr>
+                      ) : (
                       <tr key={l.id} className="border-b border-white/5">
                         <td className="py-1 pr-2 font-semibold">{l.player_name}</td>
                         <td className="px-1 text-center">{l.motm ? "★" : ""}</td>
@@ -303,8 +379,14 @@ export function PlayerStatsApprovalsPanel({ onChange }: { onChange?: () => void 
                         <td className="px-1 text-center">{l.possession_lost}</td>
                         <td className="px-1 text-center">{Number(l.rating).toFixed(1)}</td>
                         <td className="font-display px-1 text-center font-bold text-pink-300">{linePoints(l, rule)}</td>
+                        {editable(r) && (
+                          <td className="pl-1 text-right">
+                            <button className={btnGhost} disabled={act.busy} onClick={() => setLineEdit(startEdit(l))}>Edit</button>
+                          </td>
+                        )}
                       </tr>
-                    ))}
+                      ),
+                    )}
                   </tbody>
                 </table>
               </div>
